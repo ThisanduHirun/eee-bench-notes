@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why do wheels spin backwards on video? | EEE Bench Notes</title>
+<meta name="description" content="Film a five-spoke wheel at four frame rates, mark one spoke and discover why a camera can show the wrong direction even when every frame is sharp.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.photos img{height:218px;object-fit:contain;background:#101629}
+.lab svg{max-width:540px}.lab text{font:700 15px system-ui;fill:var(--ink)}.lab text.key{fill:var(--lime)}.lab text.answer{fill:var(--pink)}
+#status,#verdict{min-height:3em;font-size:16px}
+input[type=range]{height:44px;margin:0}
+.readout{background:var(--void);padding:14px;border-radius:14px;margin:14px 0;font-variant-numeric:tabular-nums}
+.readout b{font-size:20px;color:var(--lime)}.readout .row{gap:5px;font-size:16px}.readout #apparent{color:var(--pink)}
+#track{display:flex;gap:5px;margin:10px 0}#track span{flex:1;height:6px;border-radius:4px;background:#394565}#track .past{background:var(--lime)}
+#mark[aria-pressed=true]{background:var(--lilac);color:#101426}
+@media(max-width:520px){.photos img{height:auto}}
+</style>
+
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+
+<div class="kicker">Computer vision &nbsp; / &nbsp; With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-14">14 Dec 2026</time> &nbsp; · &nbsp; 5 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Why do wheels spin <em>backwards</em> on video?</h1>
+<p class="intro">A camera records a series of pictures. If a different spoke lands just behind the spot where the last one was, a wheel turning forward can look like it’s creeping backwards.</p>
+<div class="jump"><a href="#replay">Follow one spoke</a><a href="#lab">Change the camera</a><a href="#field">Try it on a clip</a></div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>The car goes past the café. The wheels stop, then start rolling the other way. How is it still getting farther from the café?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Pause on one frame. See that spoke pointing straight up? Go forward one frame. How do you know which spoke is the same one?</div></div>
+<h2>The case of the missing name tags</h2>
+<p>Imagine five friends at equally spaced seats around a circular table. You take a photo, close your eyes and ask everyone to move one seat clockwise. When you look again, every seat is still occupied.</p>
+<p>If you can see their faces, you can tell who moved. If all you get is a picture of five identical hats from above, the two photos look exactly alike. The spokes on a wheel can play the same trick.</p>
+<div class="photos">
+<figure class="hardware"><img src="../assets/five-spokes.jpg" width="500" height="475" alt="Black ATS Penta alloy rim with five broad spokes and a silver outer edge." loading="lazy"><figcaption class="small"><b>Count the gaps.</b> This rim repeats its main shape five times. The small valve near the lower right can give away which part you’re following.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Ats_amgpenta.jpg">Ats amgpenta · Relaxatiallc</a> · Public domain, released by the creator.</span></figcaption></figure>
+<figure class="hardware"><img src="../assets/webcam-chip.jpg" width="500" height="334" alt="Webcam circuit board with the lens removed and a small image sensor at the center." loading="lazy"><figcaption class="small"><b>Count the pictures.</b> The sensor records light during each exposure. The camera doesn’t label a spoke and tell you where it went between pictures.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:CMOS_Sensor.JPG">CMOS Sensor · Foreade</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+</div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>If the wheel turns by exactly one gap between photos, I get the same picture again.</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Now let it fall a little short. Watch the top of the wheel, then switch on the diamond to check which spoke actually got there.</div></div>
+<figure class="lab" id="replay">
+<div class="eyeline">01 &nbsp; / &nbsp; The camera’s view</div>
+<h2>Which spoke was at the top?</h2>
+<p>The left wheel shows the real turn in slow motion. The right wheel updates only when the camera takes a picture. Both start with a spoke at twelve o’clock.</p>
+<svg viewBox="0 0 328 213" role="img" aria-labelledby="movieTitle"><title id="movieTitle">A clockwise turn of 60 degrees looks like a 12-degree backward step in the captured pattern.</title>
+<defs><g id="rim"><circle r="56" fill="#141b2c" stroke="#485573" stroke-width="10"/><circle r="50" fill="none" stroke="#bcc8de" stroke-width="3"/><g stroke="currentColor" stroke-width="8"><path d="M0 0V-49" transform="rotate(0)"/><path d="M0 0V-49" transform="rotate(72)"/><path d="M0 0V-49" transform="rotate(144)"/><path d="M0 0V-49" transform="rotate(216)"/><path d="M0 0V-49" transform="rotate(288)"/></g><circle r="10" fill="#71809f" stroke="#131a2c" stroke-width="3"/><circle r="4" fill="#101629"/></g></defs><g text-anchor="middle">
+<text x="82" y="25" class="key">Real wheel</text><text x="246" y="25" class="answer">Video frames</text>
+<path d="M77 35h10l-5 7zM241 35h10l-5 7z" fill="white"/>
+<g transform="translate(82 107)" color="#d1fa7d"><g id="real" transform="rotate(60)"><use href="#rim"/><path d="M0-49L8-39 0-29-8-39Z" fill="#fff" stroke="#11172b" stroke-width="2"/></g></g>
+<g transform="translate(246 107)" color="#ffa8c5"><g id="film" transform="rotate(60)"><use href="#rim"/><path id="tag" visibility="hidden" d="M0-49L8-39 0-29-8-39Z" fill="#fff" stroke="#11172b" stroke-width="2"/></g></g>
+<text x="82" y="194" id="angle" class="key">60° clockwise</text><text x="246" y="194" id="frame" class="answer">Frame 2</text></g></svg>
+<div hidden id="panel"><div aria-hidden="true" id="track"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+<div class="actions"><button id="play">Play from start</button><button id="step">Next frame</button><button id="reset">Rewind</button><button id="mark" aria-pressed="false">Mark video spoke</button></div></div>
+<p id="status" aria-live="polite">The original top spoke is now at two o’clock. The next spoke is just left of the top, 12° behind the old position.</p>
+<figcaption class="small">Illustrative replay at 300 revolutions per minute (rpm) and 30 frames per second (fps). Seven snapshots span one full turn. The motion between snapshots is shown only on the left. The diamond identifies the same physical spoke throughout.</figcaption></figure>
+<h2>How 60° forward becomes 12° back</h2>
+<p>Our wheel makes five turns per second. At 30 fps the camera captures six pictures per turn. So the wheel travels <strong>60° clockwise</strong> between pictures. But the five spokes are <strong>72° apart</strong>. The spoke that started 72° behind has caught up by 60°. That leaves it 12° short.</p>
+<figure class="lab"><div class="eyeline">02 &nbsp; / &nbsp; Unwrap the rim</div>
+<h2>Two candidates for the same spot</h2>
+<svg viewBox="0 0 336 203" role="img" aria-label="Before, spoke B is 72 degrees behind A. Both advance 60 degrees. B ends at minus 12 degrees, closer than A at plus 60 degrees.">
+<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3 0 6Z" fill="#d1fa7d"/></marker></defs>
+<text x="14" y="22">Before</text><text x="14" y="185">After</text>
+<path d="M180 28V175" stroke="#c2b3ff" stroke-dasharray="4 4" stroke-width="2"/>
+<path d="M16 60H320M16 142H320" stroke="#576487" stroke-width="2"/>
+<g text-anchor="middle"><text x="36" y="45">B</text><text x="180" y="20">A · top</text>
+<g stroke="#d1fa7d" stroke-width="2.5" marker-end="url(#arrow)"><path d="M36 60L147 136"/><path d="M180 60L291 136"/></g>
+<g fill="#d1fa7d"><circle cx="36" cy="60" r="6"/><circle cx="180" cy="60" r="6"/></g>
+<g fill="#ffa8c5"><circle cx="156" cy="142" r="6"/><circle cx="300" cy="142" r="6"/></g>
+<text x="120" y="94" class="key">+60°</text><text x="265" y="94" class="key">+60°</text>
+<text x="140" y="174" class="answer">B · −12°</text><text x="288" y="174" class="answer">A · +60°</text>
+</g></svg>
+<figcaption class="small">Read clockwise distance from left to right. The dashed line stays at twelve o’clock. The letters are clues we’ve added. The camera sees identical spokes.</figcaption></figure>
+<p>A simple tracking program that matches the closest spoke will pick B. The pictures also fit a wheel that really did move 12° backwards each time. When different motions produce identical samples, engineers call it <strong>temporal aliasing</strong>. This particular illusion is the wagon-wheel effect.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>Then I can make a moving wheel look parked just by changing a camera setting.</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try it. Five spokes pass the top on every turn, and the wheel makes five turns each second. How many chances do you get to see exactly the same pattern?</div></div>
+<figure class="lab" id="lab">
+<div class="eyeline">03 &nbsp; / &nbsp; Camera experiment</div>
+<h2>Freeze the wheel without braking</h2>
+<p>Keep the wheel at 300 rpm and find the frame rate that makes the spokes stand still. Then try to make them move forward.</p>
+<div hidden id="controls"><div class="modes"><button data-fps="25" aria-pressed="false">25 fps</button><button data-fps="30" aria-pressed="true">30 fps</button><button data-fps="50" aria-pressed="false">50 fps</button><button data-fps="60" aria-pressed="false">60 fps</button></div>
+<div class="row"><label for="rpm">Clockwise speed</label><output for="rpm" id="speed">300 rpm</output></div>
+<input id="rpm" type="range" min="0" max="600" value="300" step="5">
+<div class="marks"><span>0 rpm</span><span>600 rpm</span></div></div>
+<svg viewBox="0 0 328 193" role="img" aria-labelledby="pairTitle">
+<title id="pairTitle">Two successive frames show the five spokes apparently stepping backwards by 12 degrees.</title>
+<g text-anchor="middle"><text x="82" y="26">Frame 1</text><text x="246" y="26">Frame 2</text></g>
+<g transform="translate(82 111)" color="#d1fa7d"><use href="#rim"/></g>
+<g transform="translate(246 111)" color="#ffa8c5"><use href="#rim" id="next" transform="rotate(60)"/></g>
+<path d="M82 40v32M246 40v32" stroke="white" stroke-dasharray="3 3" stroke-width="2"/>
+</svg>
+<div class="readout"><div class="row">Actual turn <b id="actual">+60°</b></div><div class="row">Nearest match <b id="apparent">−12°</b></div></div>
+<p id="verdict" aria-live="polite">At 30 fps, the closest spoke appears to step backwards by 12° per frame.</p>
+<div class="actions" hidden id="back"><button id="restore">Reset experiment</button></div>
+<figcaption class="small">Illustrative snapshots with perfectly identical spokes, constant speed and negligible blur. Positive means clockwise. The replay above stays at 30 fps for comparison.</figcaption>
+</figure>
+<details><summary>Check the math, including the tie at 50 fps</summary>
+<p>Divide rpm by 60 to get turns per second. Multiply by 360° and divide by fps for the real step. Subtract the nearest whole multiple of 72° to get the shortest apparent step.</p>
+<p>At 300 rpm and 25 fps the real step is 72°, so the pattern repeats. At 50 fps it’s 36°, exactly half a gap. Both directions are equally close. At 60 fps it’s 30°, so the nearest match now moves forward.</p></details>
+<h2>How engineers beat the limit</h2>
+<p>At 300 rpm, 25 spokes pass the top every second. For the closest-spoke rule to follow the right one, the wheel must advance less than half a gap per frame. That means <strong>more than 50 fps</strong> here. With the same image size and bits per pixel, doubling the frame rate doubles the raw image data per second.</p>
+<p>A robot watching a wheel can also track a unique mark. Now the pattern it follows repeats once per turn instead of five times. That buys more room between pictures, provided the mark stays visible and the wheel moves less than half a turn per frame.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>What if I just use a faster shutter? Every spoke should look sharper.</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>You’d get a clearer picture of each hat. You’d still miss the seat swap.</div></div>
+<h2 id="field">Try it on a clip you already have</h2>
+<p>Find a side view of a passing car. Pause and step through a few frames. Follow the spokes first, then look for a valve or a distinctive spot on the rim. Compare each against the wheel’s center so the car’s travel doesn’t fool you.</p>
+<p><strong>Blurry spokes?</strong> A shorter exposure lets the wheel travel less during each picture, but collects less light. <strong>Sharp spokes going backwards?</strong> Capture at a higher frame rate and keep the extra frames. Slowing an existing clip just gives you longer to study the same evidence.</p>
+<p><strong>Keep exploring</strong> · <a href="./screen-photo-moire.html">Why does a screen grow ripples in a photo?</a> · <a href="./rolling-vs-global-shutter.html">Why does a straight part look bent on camera?</a></p>
+</article></main>
+<footer><b>Sources and further reading</b><ul>
+<li><a href="https://graphics.stanford.edu/courses/cs178-09/lectures/sampling-14apr09.pdf">Stanford CS178 · Sampling (PDF)</a> illustrates the wagon-wheel effect.</li>
+<li><a href="https://people.csail.mit.edu/fredo/comp-photo-book/12-video-01-motion-blur-and-temporal-sampling.html">MIT · Computational Photography</a> explains temporal sampling and blur.</li>
+<li><a href="https://docs.baslerweb.com/optimizing-image-quality">Basler · Optimizing Image Quality</a> explains exposure, light and moving subjects.</li>
+</ul><p>EEE Bench Notes · AI-assisted lesson. The numbers are calculated examples. Both photographs are resized Wikimedia Commons copies, credited above.</p><a href="../#posts">Browse all posts ↑</a></footer>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const reduced=matchMedia('(prefers-reduced-motion:reduce)');
+let progress=1,playing=false,raf=0,last=0,marked=false,fps=30;
+function paint(){
+ const n=Math.floor(progress),shown=reduced.matches?n:progress;
+ $('real').setAttribute('transform','rotate('+(shown*60)+')');
+ $('film').setAttribute('transform','rotate('+(n*60)+')');
+ $('angle').textContent=Math.round(shown*60)+'° clockwise';
+ $('frame').textContent='Frame '+(n+1);
+ [...$('track').children].forEach((el,i)=>el.classList.toggle('past',i<=n));
+ $('movieTitle').textContent='Frame '+(n+1)+'. The marked spoke has turned '+n*60+' degrees clockwise at this snapshot.';
+}
+function describe(){
+ const n=Math.floor(progress);
+ $('play').textContent=playing?'Pause':progress===6?'Replay':progress===0?'Play':'Resume';
+ $('status').textContent=playing?'Watch the video jump each time the real wheel advances 60°.':n===0?'Both views begin with a spoke at the top.':n===6?'One full turn. The spokes look back where they started, even though the pattern seemed to retreat by one whole gap.':marked?'Frame '+(n+1)+' · The diamond has moved '+(n*60)+'° clockwise since the first picture.':'Frame '+(n+1)+' · The nearest match moves 12° backwards at each step. Try marking the spoke.';
+}
+function stop(){cancelAnimationFrame(raf);playing=false}
+function jump(n){stop();progress=n;paint();describe()}
+function tick(now){
+ const p=Math.min(6,progress+Math.min(now-last,80)/1100);
+ last=now;
+ if(p>=6){jump(6);return}
+ progress=p;
+ paint();
+ raf=requestAnimationFrame(tick)
+}
+$('play').onclick=()=>{
+ if(playing){stop();describe();return}
+ if(progress>=6)progress=0;
+ playing=true;last=performance.now();paint();describe();raf=requestAnimationFrame(tick)
+};
+$('step').onclick=()=>jump((Math.floor(progress)+1)%7);
+$('reset').onclick=()=>jump(0);
+$('mark').onclick=()=>{
+ marked=!marked;$('mark').setAttribute('aria-pressed',marked);
+ $('tag').setAttribute('visibility',marked?'visible':'hidden');describe()
+};
+const fmt=n=>Number(n.toFixed(2))+'°';
+function update(){
+ const rpm=Number($('rpm').value),step=6*rpm/fps;
+ const rem=(6*rpm)%(72*fps),tie=rem===36*fps;
+ const delta=rem/fps-(rem>36*fps?72:0);
+ $('speed').textContent=rpm+' rpm';
+ $('actual').textContent=(step?'+':'')+fmt(step);
+ $('apparent').textContent=tie?'±36°':(delta>0?'+':delta<0?'−':'')+fmt(Math.abs(delta));
+ $('next').setAttribute('transform','rotate('+step+')');
+ const verdict=!rpm?'the wheel is physically stopped.':tie?'the two closest spokes are equally far away. Direction is ambiguous.':!delta?'the spokes look frozen even though the wheel is turning.':'the closest spoke appears to step '+(delta<0?'backwards':'forwards')+' by '+fmt(Math.abs(delta))+' per frame.';
+ $('verdict').textContent='At '+fps+' fps, '+verdict;
+ $('pairTitle').textContent='Real clockwise step '+fmt(step)+'. '+$('verdict').textContent;
+ document.querySelectorAll('[data-fps]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.fps)===fps));
+}
+document.querySelectorAll('[data-fps]').forEach(b=>b.onclick=()=>{fps=Number(b.dataset.fps);update()});
+$('rpm').oninput=update;
+$('restore').onclick=()=>{fps=30;$('rpm').value=300;update()};
+update();jump(0);
+['panel','controls','back'].forEach(id=>$(id).hidden=false)
+})();
+
+</script></body></html>
