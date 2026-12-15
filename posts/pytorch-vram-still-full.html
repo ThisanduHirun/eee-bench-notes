@@ -197,6 +197,7 @@ print("Reserved MiB",
 <details><summary>Show the reasoning</summary><p>The 3 GiB of tensors sit inside the 5 GiB booking. The gap is 5 − 3 = 2 GiB. The two-bench puzzle explains why you can’t promise the video editor all 2 GiB.</p></details></section>
 <aside><p><strong>Remember the booking.</strong> A name tells you how to find the model. Allocated tells you how much space tensors occupy. Reserved tells you how much space PyTorch still holds.</p></aside>
 <p><strong>Next questions</strong> · <a href="./ai-chat-gpu-memory.html">Why does a longer chat need more VRAM?</a> Learn what the model saves in its KV cache, a separate use of memory. Or explore <a href="./ai-read-write-speed.html">why an AI can read faster than it writes</a>.</p>
+<p><strong>Try a second card</strong> · <a href="./two-gpus-one-ai-model.html">Can two 8 GB graphics cards run a 12 GB AI model?</a></p>
 </article></main>
 <footer><strong>Sources and bench notes</strong>
 <p>Reader question · <a href="https://discuss.pytorch.org/t/nvidia-smi-does-not-drop-after-empty-cache-although-cuda-memory-summary-says-there-is-no-current-usage/143741">Why does nvidia-smi still show memory use after empty_cache?</a>. Python · <a href="https://docs.python.org/3/reference/simple_stmts.html#the-del-statement">What del removes</a>.</p>
