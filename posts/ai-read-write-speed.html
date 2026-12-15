@@ -176,6 +176,7 @@ input[type=range]{height:44px;margin:0}.timer{background:var(--void);border-radi
 <p>If you use <a href="https://docs.ollama.com/api/generate">Ollama’s generate API</a>, look for <code>load_duration</code>, <code>prompt_eval_duration</code> and <code>eval_duration</code>. They’re in nanoseconds. Divide by a billion for seconds. A reused prompt can skip work, so check for cached input before comparing runs.</p>
 <aside><p><strong>Long pause?</strong> Try a shorter relevant excerpt. <strong>Slow stream?</strong> Try a smaller model and compare its answer quality on the same question. A single tokens-per-second number can hide which wait you actually felt.</p></aside>
 <p><strong>Next on the bench</strong> · <a href="./ai-captions-silence.html">Why do AI captions say “Thanks for watching” when nobody spoke?</a> · <a href="./openvino-gguf.html">How can a smaller model fit on a laptop?</a> · <a href="./ai-strawberry-count.html">Why do tokens make spelling tricky?</a></p>
+<p><strong>When the reply never appears</strong> · <a href="./ai-blank-reply.html">Why did my AI app use output tokens but give me a blank reply?</a></p>
 </article></main>
 <footer><b>Sources and further reading</b><ul>
 <li><a href="https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/">NVIDIA · Inference optimization</a> covers first-token selection, memory transfers and batching.</li>
