@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does my 3D printer leave strings between parts? | EEE Bench Notes</title>
+<meta name="description" content="Replay a nozzle crossing a gap with Pip and Dot, then choose a travel path to keep fine plastic threads off your 3D print.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.photos img{height:225px;object-fit:contain;background:#0a0d19}
+.route{display:flex;align-items:center;gap:9px;margin:20px 0;text-align:center;font-size:16px}
+.route b{flex:1;color:var(--lime);padding:12px 6px;background:var(--card);border-radius:10px}
+.route span{background:var(--blue);width:22px;height:18px;clip-path:polygon(0 43%,65% 43%,65% 10%,100% 50%,65% 90%,65% 57%,0 57%);flex:none}
+.route b:last-child{color:var(--pink)}
+@media(max-width:540px){.route{flex-direction:column;gap:3px}.route b{width:100%}.route span{transform:rotate(90deg)}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+#tip figcaption,#routeLab figcaption{margin:12px 0}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+</style>
+
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+
+<div class="kicker">Motion &amp; automation &nbsp; / &nbsp; With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-16">16 Dec 2026</time> &nbsp; · &nbsp; 5 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Why does my 3D printer leave <em>strings between parts?</em></h1>
+<p class="intro">The motor can stop feeding plastic while pressure in the hot nozzle still squeezes a little out. As the nozzle travels to the next part, it can stretch that drop into a hair called a <strong>string</strong>.</p>
+<div class="jump"><a href="#tip">Replay the crossing</a><a href="#routeLab">Pick a route</a><a href="#test">Try a test print</a></div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>Two tiny castle towers. One very convincing spiderweb. Did I accidentally draw that in the model?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Open the layer preview. Is there a line of plastic between the towers, or just a trip across the gap?</div></div>
+<h2>Find the line nobody ordered</h2>
+<p>A slicer is the program that turns your model into instructions. On one layer it might tell the printer to draw the rim of the left tower, move across empty air, then draw the right rim. That middle move is called <strong>travel</strong>. The printer has somewhere to go and nothing to draw.</p>
+<p>Imagine writing your name in honey. Stop squeezing the bottle and move it from the stem of an “i” to the spot for the dot. You can end up with a little golden tail. The useful clue is the delay between your hand stopping and the flow stopping.</p>
+<div class="photos">
+<figure class="hardware"><img src="../assets/print-stringing.jpg" width="1200" height="900" alt="Black circular print with fine strands spanning the spaces between curved ribs and the central hexagonal opening."><figcaption><b>Look across the openings.</b> The thick curved ribs are part of this print. Look for much finer threads crossing between them.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Stampa_3d_riempimento_a_doppio_filo_e_stering_interno.jpg">A7N8X · Wikimedia Commons</a> · Original photo · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/prusa-head.jpg" width="500" height="375" alt="Prusa i3 extruder assembly with yellow gears, a black motor and a small metal nozzle below."><figcaption><b>Look below the gears.</b> The motor feeds a solid strand of plastic into the heated end. The melt leaves through a tiny opening at the tip.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Prusa_i3_Printer_-_Assembled_extruder.jpg">John Abella · Wikimedia Commons</a> · Resized · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></figcaption></figure>
+</div>
+<h2>What keeps pushing?</h2>
+<p>The motor grips the solid plastic, called filament, and drives it forward. Forcing melted plastic through a narrow opening takes pressure. The filament and feed system give a little under that load, like a stiff spring. When the motor stops, some of that stored push can still drive flow. <a href="https://www.klipper3d.org/Kinematics.html">Klipper’s engineering notes</a> describe the same delay in reverse when a new line starts and pressure has to build up again.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>If I reverse the feed a fraction before leaving, can I take some of the squeeze off?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try it. Watch the stripe on the filament. The tip still takes exactly the same trip.</div></div>
+<figure class="lab" id="tip">
+<div class="eyeline">01 · Side view</div><h2>Catch a thread in the act</h2>
+<p>Compare the same two towers. Choose a feed setting, then play the crossing or step through it.</p>
+<div class="modes js" hidden role="group" aria-label="Filament feed"><button id="off" aria-pressed="true">Stop feed</button><button id="on" aria-pressed="false">Pull back first</button></div>
+<svg viewBox="0 0 360 230" role="img" aria-labelledby="sideTitle">
+<title id="sideTitle">A nozzle leaves a thin strand stretched across two printed towers.</title>
+<defs><pattern id="layers" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#36472e"/><path d="M0 1H8" stroke="#d1fa7d" stroke-width="2"/></pattern></defs>
+<g stroke="#d1fa7d" stroke-width="2" fill="url(#layers)"><rect x="28" y="120" width="76" height="74"/><rect x="256" y="120" width="76" height="74"/></g>
+<path d="M12 195H348" stroke="#9daed1" stroke-width="4"/>
+<path id="hair" d="M66 119 Q180 145 294 119" fill="none" stroke="#ffa8c5" stroke-width="3"/>
+<g id="head" transform="translate(294 0)">
+<rect x="-6" y="6" width="12" height="75" rx="4" fill="#ffa8c5"/>
+<path id="stripe" stroke="#67284a" stroke-width="6" d="M-6 36H6"/>
+<rect x="-32" y="52" width="64" height="42" rx="8" fill="#c7b5ff"/>
+<path fill="#ffc96d" d="M-20 94H20L4 119H-4Z"/>
+<circle cx="-15" cy="73" r="10" fill="#423860"/><circle cx="15" cy="73" r="10" fill="#423860"/>
+<path d="M0 52V114" stroke="#ffa8c5" stroke-width="8"/>
+</g>
+<g fill="#d1fa7d" text-anchor="middle"><text x="66" y="218">A</text><text x="294" y="218">B</text></g>
+<text id="tag" x="180" y="170" text-anchor="middle" fill="#ffa8c5">Fine string</text>
+</svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="step">Next step</button><button id="start">Reset</button></div>
+<div class="readout" id="report" role="status">The nozzle has reached B. Residual flow left a string. Pulling the filament back before moving can help the thread break at A.</div>
+<figcaption>The lime towers stay fixed. Pink shows the filament and any trailing plastic. These are two possible outcomes, drawn in slow motion. The stripe movement is exaggerated.</figcaption>
+<details><summary>Does the nozzle suck up the whole string?</summary><p>Once a thread stretches across the gap, reversing the gears can’t reliably reel it in. The useful moment to relieve pressure is just before departure.</p></details>
+</figure>
+<h2>How engineers beat the limit</h2>
+<p>That short reversal is called <strong>retraction</strong>. The slicer can put it into the instructions for selected trips. After the trip, the gears feed the filament forward again so the next rim can start cleanly.</p>
+<div class="route" role="group" aria-label="Order of commands"><b>Finish rim A</b><span aria-hidden="true"></span><b>Retract</b><span aria-hidden="true"></span><b>Travel</b><span aria-hidden="true"></span><b>Restore feed at B</b></div>
+<p>There’s a cost to reversing the gears over and over. Each reversal takes time, and an overly fast retraction can make the motor miss steps. The distance setting measures <em>filament pulled back</em>. A printer that pushes through a long guide tube can need a different setting from one with the motor right above the nozzle. <a href="https://help.prusa3d.com/article/stringing-and-oozing_1805">Prusa’s guide</a> shows why copying a friend’s numbers can backfire.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>What if I take the long way around so the tail stays inside the castle?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Draw a wall joining the towers. Now try doubling the extra distance you’ll allow, from 20 to 40 mm.</div></div>
+<figure class="lab" id="routeLab">
+<div class="eyeline">02 · Top view</div><h2>Can you hide the crossing?</h2>
+<p>Our toy slicer knows two paths. It prefers to stay over printed plastic if it can afford the extra distance. What happens if you remove the connecting wall on this layer?</p>
+<div class="modes js" hidden role="group" aria-label="Geometry on this layer"><button id="joined" aria-pressed="true">U-shaped wall</button><button id="apart" aria-pressed="false">Separate towers</button></div>
+<svg viewBox="0 0 360 244" role="img" aria-labelledby="topTitle">
+<title id="topTitle">The short path between the arms of a U crosses 24 mm of open space.</title>
+<g fill="#36472e" stroke="#d1fa7d" stroke-width="2">
+<path id="wall" d="M60 40H120V140H240V40H300V200H60Z"/></g>
+<g fill="#f5f7ff" text-anchor="middle"><text x="90" y="29">A</text><text x="270" y="29">B</text>
+<text x="180" y="116">24 mm gap</text><text id="distance" x="180" y="230" fill="#ffa8c5">36 mm trip</text></g>
+<path d="M121 86v10m0 -5h118m0 -5v10" stroke="#bccdf5" stroke-width="1.5"/>
+<path id="option" d="M90 70V170H270V70" fill="none" stroke="#bdc6df" stroke-dasharray="5 5" stroke-width="3"/>
+<path id="chosen" d="M90 70H270" stroke="#ffa8c5" stroke-width="5" fill="none"/>
+<g fill="#ffa8c5" stroke="#151b30" stroke-width="3"><circle cx="90" cy="70" r="8"/><circle cx="270" cy="70" r="8"/></g>
+</svg>
+<div class="js" hidden><label for="budget">Extra distance allowed · <output id="mm" for="budget">20 mm</output></label>
+<input id="budget" type="range" min="10" max="70" step="5" value="20">
+<div class="actions"><button id="tight">20 mm</button><button id="room">40 mm</button></div></div>
+<div class="readout" id="result" role="status">With 20 mm to spare the trip is 36 mm, including 24 mm over air. At 40 mm extra, the 76 mm route fits and stays over the wall.</div>
+<figcaption>Lime shows printed plastic. The solid pink line is the chosen travel path. Dashes show the alternative when one exists. Illustrative dimensions only.</figcaption>
+<details><summary>Where did 40 mm come from?</summary><p>Both routes go 36 mm across. The longer one also goes 20 mm down the drawing and 20 mm back up. That makes 20 + 36 + 20 = 76 mm. The difference is 76 − 36 = 40 mm.</p></details>
+</figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>I gave the separate towers 70 mm extra. Still nowhere to walk!</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Exactly. A wall on a lower floor won’t connect the two rooftops on this layer.</div></div>
+<p>In PrusaSlicer, <a href="https://help.prusa3d.com/article/layers-and-perimeters_1748">Avoid crossing perimeters</a> tries to reduce trips across outer outlines. A detour limit helps control the time penalty. Real software considers more paths than our drawing. Keeping a trip inside can hide a wisp, but the nozzle can still ooze.</p>
+<section class="quiz" aria-labelledby="q"><div class="eyeline">Bench check</div><h2 id="q">The two towers are separate. Which change can relieve pressure before the trip?</h2>
+<div id="answers" class="js" hidden><button id="longer">Allow a longer path</button><button id="reverse">Retract the filament</button></div><p id="feedback" role="status"></p>
+<details><summary>Show the reasoning</summary><p>Reversing the feed can relieve pressure. A path setting changes where the nozzle goes. It can’t create a connecting wall.</p></details></section>
+<h2 id="test">Run a two-tower test</h2>
+<ol class="tips">
+<li><strong>Save a baseline.</strong> Use a matching printer, nozzle and filament preset. Turn on travel moves in the preview. Find a crossing that matches the threads you see.</li>
+<li><strong>Keep the geometry fixed.</strong> Use the same pair of small towers at the same spacing. Check whether the preset already retracts for that trip. Change just one supported setting and compare the wisps <em>and</em> the start of the next rim. Photograph both against the same dark background for light filament.</li>
+<li><strong>Check the spool too.</strong> If an old spool suddenly leaves hairs, repeat with a known dry spool of the same material and profile. <a href="https://help.prusa3d.com/article/drying-filament_332086">Moisture can contribute</a>, and some materials naturally string more. If testing temperature instead, stay within the filament maker’s printing range.</li>
+</ol>
+<p><strong>Remember the honey dot.</strong> When you spot a thread, ask two questions. Was plastic still coming out? Where did the tip carry it?</p>
+<p><strong>Next on the bench</strong> · A neat vertical row of bumps has a different clue. Find <a href="./3d-print-z-seam.html">where each layer starts and ends</a>, or see <a href="./3d-print-speed-time.html">why doubling print speed may save less time than you expect</a>.</p>
+</article></main>
+<footer><strong>Bench references</strong><p>Prusa Research · <a href="https://help.prusa3d.com/article/stringing-and-oozing_1805">Stringing and oozing</a> · <a href="https://help.prusa3d.com/article/layers-and-perimeters_1748">Travel and perimeter settings</a> · <a href="https://help.prusa3d.com/article/drying-filament_332086">Drying filament</a></p>
+<p>Klipper · <a href="https://www.klipper3d.org/Kinematics.html">The pressure model</a> · <a href="https://www.klipper3d.org/Pressure_Advance.html">Pressure advance</a>, a separate technique that adjusts feed as printing speed changes.</p>
+<p>Created with AI assistance for Thisandu’s EEE Bench Notes. Pip and Dot are fictional. Both experiments are illustrations. No printer measurements or product tests are claimed. Photo credits and licenses appear under the images.</p>
+<a href="../#posts">Browse all posts ↑</a></footer>
+<script>(()=>{
+const $=id=>document.getElementById(id);
+document.querySelectorAll('.js').forEach(el=>el.hidden=false);
+function select(a,b,value){
+  $(a).setAttribute('aria-pressed',String(!value));
+  $(b).setAttribute('aria-pressed',String(value));
+}
+let pull=false,t=0,frame=0,prevTime=0,last=-1;
+function draw(){
+  const phase=Math.floor(t),f=Math.min(1,Math.max(0,(t-1)/2));
+  const x=66+228*f;
+  $('head').setAttribute('transform','translate('+x+' 0)');
+  $('stripe').setAttribute('transform','translate(0 '+(pull?-20*Math.min(t,1,4-t):0)+')');
+  $('hair').setAttribute('d',pull||!f?'':'M66 119 Q'+(66+114*f)+' '+(119+26*f)+' '+x+' 119');
+  if(last===phase)return;
+  last=phase;
+  const steps=[
+    'The left rim is complete. There is still pressure behind the tip.',
+    pull?'The gears pull back. Watch the stripe rise as pressure falls.':'The gears stop. A drop can still escape as the tip leaves A.',
+    pull?'The tip crosses the gap cleanly in this example.':'A thread stretches from the rim to the moving tip.',
+    pull?'At B the feed moves forward to restore the starting position.':'The tip reaches B with the thread still attached.',
+    pull?'The right rim can begin. No thread spans the gap in this example.':'Feed resumes at B. The thread remains between the towers.'
+  ];
+  $('report').textContent=(phase+1)+' / 5 · '+steps[phase];
+  $('sideTitle').textContent=steps[phase];
+  $('tag').textContent=['Rim done',pull?'Pull back':'Feed stops',pull?'Clear gap':'Stretching',pull?'Restore':'Arrive',pull?'Clear gap':'Fine string'][phase];
+  $('step').textContent=t===4?'First step':'Next step';
+}
+function stop(){
+  cancelAnimationFrame(frame);frame=0;
+  $('play').textContent=t===4?'Replay':t?'Resume':'Play';
+}
+function reset(){
+  t=0;last=-1;stop();draw();
+}
+function tick(now){
+  t=Math.min(4,t+(now-prevTime)/1350);prevTime=now;draw();
+  if(t===4)stop();else frame=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{
+  if(frame){stop();return}
+  if(t===4)reset();
+  prevTime=performance.now();frame=requestAnimationFrame(tick);$('play').textContent='Pause';
+};
+$('start').onclick=reset;
+$('step').onclick=()=>{t=t===4?0:Math.floor(t)+1;stop();draw()};
+for(const id of ['off','on'])$(id).onclick=()=>{pull=id==='on';select('off','on',pull);reset()};
+matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',stop);
+reset();
+let separate=false;
+function plan(){
+ const limit=Number($('budget').value),inside=!separate&&limit>=40;
+ const direct='M90 70H270',around='M90 70V170H270V70';
+ select('joined','apart',separate);
+ $('mm').value=limit+' mm';
+ $('wall').setAttribute('d',separate?'M60 40H120V200H60ZM240 40H300V200H240Z':'M60 40H120V140H240V40H300V200H60Z');
+ $('chosen').setAttribute('d',inside?around:direct);
+ $('option').setAttribute('d',separate?'':inside?direct:around);
+ $('distance').textContent=inside?'76 mm trip':'36 mm trip';
+ const msg=inside?'76 mm travel · 0 mm over air. The 40 mm detour fits.':
+ '36 mm travel · 24 mm over air. '+(separate?'There is no wall connecting A and B.':'The detour needs '+(40-limit)+' mm more than you allowed.');
+ $('result').textContent=msg;
+ $('topTitle').textContent=msg;
+}
+$('budget').oninput=plan;
+$('joined').onclick=()=>{separate=false;plan()};
+$('apart').onclick=()=>{separate=true;plan()};
+$('tight').onclick=()=>{$('budget').value=20;plan()};
+$('room').onclick=()=>{$('budget').value=40;plan()};
+plan();
+for(const id of ['longer','reverse'])$(id).onclick=()=>{
+ const correct=id==='reverse';select('longer','reverse',correct);
+ $('feedback').textContent=correct?'Yes. The gears ease the push behind the melt before the nozzle leaves.':'Try again. Extra distance gives the nozzle more route choices only if a connecting path exists.';
+};
+})();
+</script></body></html>
