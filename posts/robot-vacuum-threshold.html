@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does my robot vacuum get stuck on a low doorstep? | EEE Bench Notes</title>
+<meta name="description" content="Watch a wheel climb one ledge or two, then test what an 8.8 cm robot vacuum threshold rating actually covers with Pip and Dot.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.photos img{height:225px;object-fit:contain;background:#0a0d19}
+.route{display:flex;align-items:center;gap:9px;margin:20px 0;text-align:center;font-size:16px}
+.route b{flex:1;color:var(--lime);padding:12px 6px;background:var(--card);border-radius:10px}
+.route span{background:var(--blue);width:22px;height:18px;clip-path:polygon(0 43%,65% 43%,65% 10%,100% 50%,65% 90%,65% 57%,0 57%);flex:none}
+.route b:last-child{color:var(--pink)}
+@media(max-width:540px){.route{flex-direction:column;gap:3px}.route b{width:100%}.route span{transform:rotate(90deg)}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+
+.lab > svg{max-width:440px}
+.lab svg text{font:700 17px system-ui;fill:var(--ink)}
+.lab .readout{min-height:5.6em}
+.lab .modes,.lab .actions{justify-content:center}
+.lab .pink{color:var(--pink)}
+.lab .lime{color:var(--lime)}
+.lab .readout{font-variant-numeric:tabular-nums;min-height:5.7em}
+.photos img{height:auto}
+.lab .readout{min-height:6.5em}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+
+.lab > svg{max-width:500px}
+.lab input{height:44px}
+button{min-height:44px}
+.lab .readout{min-height:7em}
+.lab .modes button[aria-pressed=true]{background:var(--lilac);color:#101427}
+.lab figcaption{font-size:16px;color:var(--faint)}
+.lab svg .green{fill:var(--lime)}
+.lab svg .rose{fill:var(--pink)}
+.lab .readout{min-height:5em}
+.readout strong{display:block;font-size:19px;margin-bottom:4px}
+.photos figcaption{font-size:16px}
+.lab .readout{min-height:7.6em}
+.lab .row{gap:5px}
+.lab output{color:var(--pink)}
+.lab svg text{font:700 18px system-ui}
+.lab .modes button{min-height:44px}
+#match b{color:var(--pink)}
+</style>
+
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+
+
+<div class="kicker">Robotics &nbsp; / &nbsp; With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-17">17 Dec 2026</time> &nbsp; · &nbsp; 5 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Why does my robot vacuum get stuck on a <em>low doorstep?</em></h1>
+<p class="intro">A small, square edge can catch a wheel high enough to make it hard to roll up. And the height printed on the box might describe two smaller climbs with room between them, even if your doorway has just one lip.</p>
+<div class="jump"><a href="#roll">Replay a climb</a><a href="#match">Test the 8.8 cm claim</a><a href="#measure">Measure a doorway</a></div>
+<p>The hallway is spotless. Across a narrow wooden strip, the same toast crumbs are still sitting on the kitchen tiles. You watch the next run. The robot reaches the strip, noses up a little, backs away and tries again.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>My shoe barely notices that bump. What does it look like from down there?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Put your eyes level with the wheel’s centre. How far below your eyes is the top of the bump?</div></div>
+<div class="photos">
+<figure class="hardware"><img src="../assets/doorway-sill.jpg" width="960" height="720" alt="A raised wooden doorway edge separates light patterned tiles from a higher wood floor."><figcaption><b>Find the first edge.</b> From the tile side, the wheel meets a short, nearly vertical face before it can touch the wood floor.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Schwelle_T%C3%BCrrahmen_Bad-Diele_IMG_0356.jpg">Schwelle Türrahmen Bad-Diele IMG 0356</a> · Ribax · Wikimedia Commons · 960 px preview · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/vacuum-underside.jpg" width="960" height="720" alt="Underside of a Roomba e6 with two drive wheels beside the green rollers and a small caster near the rim."><figcaption><b>Follow the route underneath.</b> There’s a small front wheel, two larger drive wheels and a body that has to clear the lip too. This Roomba e6 illustrates the parts.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Roomba_e6_underside.jpg">Roomba e6 underside</a> · Piperpet · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+</div>
+<h2>Why the first millimetre is hard</h2>
+<p>Imagine pushing a little trolley very slowly. Its wheel rolls along the floor until it meets a sharp corner. To keep going, the wheel’s centre now has to move <strong>up and forward</strong> around that corner.</p>
+<p>Push horizontally through the axle. The farther your push passes above the corner, the more turning effect you get. Think of pushing a door near the handle. Move your hand towards the hinge and the same push does less.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>So a taller lip brings the corner closer to the line of my push. I’m losing leverage!</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Let’s keep the final floor exactly where it is and split the climb in half. Watch the pink line when the wheel first touches each corner.</div></div>
+<figure class="lab" id="roll"><div class="eyeline">01 · Side view in slow motion</div>
+<h2>One big push or two smaller ones?</h2>
+<p>This wheel has a radius of 30 mm. The far floor is 24 mm higher in both runs. Which route gives the push more leverage at first contact?</p>
+<div class="modes js" hidden role="group" aria-label="Step profile"><button id="one" aria-pressed="true">One 24 mm step</button><button id="two" aria-pressed="false">Two 12 mm steps</button></div>
+<svg viewBox="0 0 400 246" role="img" aria-labelledby="rollTitle">
+<title id="rollTitle">At first contact with a 24 mm edge, the axle is 6 mm above the corner. With a 12 mm edge the gap is 18 mm.</title>
+<text x="16" y="27" class="green">Axle push</text><text x="384" y="27" class="rose" text-anchor="end" id="gapLabel">Lever arm · 6 mm</text>
+<path id="floor" d="M0 190H196V142H400V210H0Z" fill="#3a4666"/>
+<path id="rim" d="M0 190H196V142H400" fill="none" stroke="#a6c4ff" stroke-width="3"/>
+<g id="wheel" transform="translate(137.212 130)"><circle r="57" fill="#232c46" stroke="#c5b4ff" stroke-width="6"/>
+<g id="spokes"><path d="M-50 0H50M0 -50V50" stroke="#677798" stroke-width="5"/><circle cy="-47" r="6" fill="#fff"/></g>
+<circle r="7" fill="#d1fa7d"/><path d="M-49 0H31" stroke="#d1fa7d" stroke-width="4"/><path d="M27 -8L43 0L27 8Z" fill="#d1fa7d"/></g>
+<g id="lever"><path id="dash" d="M137.212 130H196" stroke="#d1fa7d" stroke-dasharray="5 4" stroke-width="2"/><path id="arm" d="M196 130V142" stroke="#ffa8c5" stroke-width="5"/><circle id="pin" cx="196" cy="142" r="5" fill="#ffa8c5"/></g>
+<text x="16" y="235">Start · 0 mm</text><text x="384" y="235" text-anchor="end">Finish · +24 mm</text></svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="step">Next stage</button><button id="reset">Reset</button></div>
+<div class="readout" role="status"><strong id="stage">First contact</strong><span id="reason">The axle is only 6 mm above this corner. Each smaller step would leave 18 mm.</span></div>
+<figcaption>Illustrative rigid wheel with enough grip and push to climb. The pink line measures the vertical distance from the corner to the horizontal push. The replay shows geometry, with pauses at contact. It doesn’t predict a vacuum’s climbing limit.</figcaption></figure>
+<p>The pink distance at first contact is the <strong>lever arm</strong>. It triples from 6 to 18 mm. There’s another advantage. On the lower step the corner is also closer horizontally to the axle, so the wheel’s weight has less leverage to hold it back.</p>
+<details><summary>How much easier is that first push?</summary>
+<p>For a free wheel just starting to lift, balance the two turning effects about the corner. The horizontal push times its vertical lever arm must balance the wheel’s weight times the horizontal distance to the corner.</p>
+<p>That distance comes from a right triangle. With radius R and step height h, it’s √[R² − (R − h)²]. Divide by the lever arm, R − h, to get the required push as a multiple of the wheel’s weight.</p>
+<ul><li><strong>24 mm step</strong> · √(30² − 6²) ÷ 6 ≈ 4.90 times the weight.</li><li><strong>12 mm step</strong> · √(30² − 18²) ÷ 18 ≈ 1.33 times the weight.</li></ul>
+<p>This <a href="https://courses.physics.ucsd.edu/2015/Fall/physics2a/homework/chapter12_sol.pdf">slow axle-push calculation</a> leaves out motor torque, suspension and momentum. A <a href="https://people.csail.mit.edu/fisch/assets/pdf/marvin.pdf">powered robot wheel</a> can also use the grip at the corner to help turn itself up.</p></details>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>Same final height, much smaller starting push. Is that why the fine print counts the steps?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Yes, and the fine print has a third measurement. Try changing the space between them by just one millimetre.</div></div>
+<h2>How engineers beat the limit</h2>
+<p>A robot can change its posture as it approaches. On the <a href="https://global.roborock.com/pages/roborock-saros-20">Roborock Saros 20</a>, the lifting mechanism combines a main wheel, a helper wheel and a climbing arm. The robot can look at the obstacle, try a crossing and remember a route. Lifting the body gives the underside room to pass while the wheels work their way up.</p>
+<div class="route"><b>Inspect the edge</b><span></span><b>Position the wheels</b><span></span><b>Lift the body</b><span></span><b>Regain support</b></div>
+<p>The trade-off is extra moving parts and sometimes extra attempts. Between two rises, the robot needs space to get support for the next one. That’s where a single headline number can mislead.</p>
+<figure class="lab" id="match"><div class="eyeline">02 · Read the test conditions</div>
+<h2>Three doorways, all 88 mm high</h2>
+<p>Roborock’s <strong>8.8 cm</strong> figure comes from an internal two-layer test. The first rise was limited to 45 mm and the second to 43 mm. The horizontal gap had to be <strong>over 120 mm and at most 140 mm</strong>.</p>
+<div class="modes js" hidden role="group" aria-label="Doorway shape"><button data-rise="45" aria-pressed="true">45 then 43</button><button data-rise="43" aria-pressed="false">43 then 45</button><button data-rise="88" aria-pressed="false">One 88 mm lip</button></div>
+<svg viewBox="0 0 400 220" role="img" aria-labelledby="shapeTitle">
+<title id="shapeTitle">Two rises of 45 and 43 millimetres with 130 millimetres between the edges.</title>
+<path d="M15 63H386M15 195H386" stroke="#7987a3" stroke-dasharray="4 6"/>
+<path id="shape" d="M0 195H98V127.5H293V63H400V209H0Z" fill="#354461" stroke="#a6c4ff" stroke-width="3"/>
+<path id="rises" d="M98 195V127.5M293 127.5V63" stroke="#ffa8c5" stroke-width="6"/>
+<text id="first" x="87" y="168" text-anchor="end" class="rose">45 mm</text><text id="second" x="305" y="101" class="rose">43 mm</text>
+<g id="span"><path d="M98 40V114M293 40V114" id="legs" stroke="#c7b5ff" stroke-dasharray="4 4"/>
+<path d="M98 41H293" id="across" stroke="#c7b5ff" stroke-width="3"/><text id="space" x="195.5" y="27" text-anchor="middle">130 mm gap</text></g>
+<text x="199" y="185" text-anchor="middle" class="green">88 mm total</text></svg>
+<div class="js" hidden><div class="row"><label for="gap">Horizontal gap</label><output id="mm" for="gap">130 mm</output></div><input id="gap" type="range" min="110" max="150" value="130" step="1">
+<div class="marks"><span>110 mm</span><span>150 mm</span></div></div>
+<div class="readout" role="status"><strong id="result">Matches the stated dimensions</strong><span id="why">Both rises and the gap fit the manufacturer’s test conditions.</span></div>
+<figcaption>This checks the dimensions in footnote 1 of the <a href="https://global.roborock.com/pages/roborock-saros-20">Saros 20 specifications</a>. A match is no guarantee. Moving from 120 to 121 mm changes what the published evidence covers. It doesn’t flip a switch inside the robot.</figcaption></figure>
+<p>What about a single tall edge? <a href="https://vacuumwars.com/robot-vacuum-threshold-climbing/">Vacuum Wars</a> reports that its Saros 20 crossed a 57 mm single step after some repositioning. The testers caution that it may struggle to repeat that climb. Both figures can be true because the obstacles are different.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>I’d been measuring the top of the strip. Now I’m going to draw its side view.</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Add an arrow for the way home. Your robot needs to get back to the dock, too.</div></div>
+<section class="quiz"><h2>Would you count this doorway?</h2><p>Two rises of 45 and 43 mm, with a gap of exactly 120 mm. Does that fit the published 88 mm test?</p>
+<div class="modes js" hidden><button id="yes">It fits</button><button id="no">Outside the test</button></div><p id="feedback" role="status"></p><noscript>Outside the test. The gap must be greater than 120 mm.</noscript></section>
+<h2 id="measure">Take three measurements before comparing robots</h2>
+<ol class="tips"><li><strong>First rise.</strong> From the approach side, measure straight up to the first surface where a wheel can rest. Note whether the edge is sharp or rounded.</li>
+<li><strong>Next rise.</strong> Measure from that surface to the next. If it’s one solid lip, look for a single-step result for your exact model.</li>
+<li><strong>Space between edges.</strong> Measure horizontally in the direction of travel. Sketch the return trip too. A narrow raised strip with a drop on the far side has a different profile from two successive rises.</li></ol>
+<aside><p><strong>Check the installation instructions separately.</strong> For its plumbed dock, Roborock’s Saros 20 installation guidance says to keep the route to the cleaning area free of steps or tracks above 2 cm. A maximum climbing demonstration and a reliable daily route answer different questions.</p></aside>
+<p><strong>Keep exploring</strong> · <a href="./robot-vacuum-chair-legs.html">Why the gap between chair legs can fool you</a> · <a href="./robot-vacuum-corners.html">Why the brush leaves crumbs in corners</a></p>
+</article></main>
+<footer><strong>Sources and bench notes</strong><p><a href="https://global.roborock.com/pages/roborock-saros-20">Roborock Saros 20, footnote 1 and dock installation</a> · <a href="https://vacuumwars.com/robot-vacuum-threshold-climbing/">Vacuum Wars single-step testing</a> · <a href="https://courses.physics.ucsd.edu/2015/Fall/physics2a/homework/chapter12_sol.pdf">UC San Diego physics solutions, problem 25</a> · <a href="https://people.csail.mit.edu/fisch/assets/pdf/marvin.pdf">Fisch and Shatkhin, MARVIN, figure 2.4</a></p>
+<p>Created with AI assistance for Thisandu’s EEE Bench Notes. Pip and Dot are fictional. The trolley and doorway drawings are original teaching examples. Device results come from the linked sources.</p><a href="../#posts">Browse all posts ↑</a></footer>
+<script>(() => {
+ const el=id=>document.getElementById(id),attr=(id,k,v)=>el(id).setAttribute(k,v);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ let stages=[],index=0,frame=0,elapsed=0,start=null;
+ const last=()=>index===stages.length-1;
+ function stop(){cancelAnimationFrame(frame);frame=0;start=null}
+ function controls(){
+   el('play').textContent=frame?'Pause':last()?'Replay':index||elapsed?'Resume':'Play';
+   el('step').textContent=last()?'First stage':'Next stage';
+ }
+ function draw(t){
+   const s=stages[index],n=stages[index+1]||s;
+   let x=s.x+(n.x-s.x)*t,y=s.y,travel=s.travel+(n.travel-s.travel)*t;
+   if(s.corner){
+     const a=s.angle*(1-t);
+     x=s.corner-Math.sin(a)*60;
+     y=s.top-Math.cos(a)*60;
+     attr('dash','d','M'+x+' '+y+'H'+s.corner);
+     attr('arm','d','M'+s.corner+' '+y+'V'+s.top);
+     attr('pin','cx',s.corner);attr('pin','cy',s.top);
+   }
+   attr('wheel','transform','translate('+x+' '+y+')');
+   attr('spokes','transform','rotate('+(travel*180/Math.PI/60)+')');
+   attr('lever','visibility',s.corner?'visible':'hidden');
+   el('gapLabel').textContent=s.corner?'Lever arm · '+(Math.round((s.top-y)*5)/10)+' mm':'Radius · 30 mm';
+ }
+ function show(){
+   const s=stages[index];
+   el('stage').textContent=s.name;el('reason').textContent=s.note;
+   el('rollTitle').textContent=s.name+'. '+s.note;
+   draw(0);controls();
+ }
+ function reset(){stop();index=0;elapsed=0;show()}
+ function setup(split){
+   const h=split?24:48,dx=Math.sqrt(3600-(60-h)**2),angle=Math.acos(1-h/60);
+   let x=66,y=130,travel=0,path='M0 190';
+   stages=[{x,y,travel,name:'Approach',note:'The axle is 30 mm above the lower floor. Watch where the edge touches the wheel.'}];
+   for(const corner of split?[136,256]:[196]){
+     const top=y+60-h;
+     path+='H'+corner+'V'+top;
+     travel+=corner-dx-x;x=corner-dx;
+     stages.push({x,y,travel,corner,top,angle,name:corner===256?'Second contact':'First contact',note:'At contact, the '+h/2+' mm edge leaves '+(60-h)/2+' mm of leverage. The wheel now pivots about the pink dot.'});
+     x=corner;y-=h;travel+=angle*60;
+     stages.push({x,y,travel,name:'Up '+(130-y)/2+' mm',note:y===82?'The axle is directly over the top edge. The wheel can roll forward again.':'The wheel has a flat stretch to roll on before meeting the next edge.'});
+   }
+   stages.push({x:333,y,travel:travel+333-x,name:'Finish · 24 mm higher',note:split?'Two 12 mm rises. At each contact the lever arm started at 18 mm.':'One 24 mm rise. The lever arm started at only 6 mm.'});
+   attr('rim','d',path+'H400');attr('floor','d',path+'H400V210H0Z');
+   attr('one','aria-pressed',!split);attr('two','aria-pressed',split);reset();
+ }
+ function animate(now){
+   if(start===null)start=now-elapsed;
+   elapsed=now-start;
+   if(elapsed>=1800){
+     index++;elapsed=0;start=null;
+     if(last())stop();
+     show();
+   }else draw(Math.max(0,(elapsed-800)/1000));
+   if(!last())frame=requestAnimationFrame(animate);
+ }
+ el('one').onclick=()=>setup(false);el('two').onclick=()=>setup(true);
+ el('reset').onclick=reset;
+ el('step').onclick=()=>{stop();index=last()?0:index+1;elapsed=0;show()};
+ el('play').onclick=()=>{
+   if(frame)stop();
+   else if(!motion.matches){if(last())reset();frame=requestAnimationFrame(animate)}
+   controls();
+ };
+ motion.addEventListener('change',reset);
+ const presets=document.querySelectorAll('[data-rise]');
+ let rise=45;
+ function profile(){
+   const gap=Number(el('gap').value),single=rise===88;
+   const x=single?200:98,end=x+gap*1.5,y=195-rise*1.5;
+   attr('shape','d','M0 195H'+x+'V'+y+(single?'':'H'+end+'V63')+'H400V209H0Z');
+   attr('rises','d','M'+x+' 195V'+y+(single?'':'M'+end+' '+y+'V63'));
+   attr('first','x',x-11);attr('first','y',(195+y)/2+6);
+   el('first').textContent=rise+' mm';
+   attr('second','x',end+9);attr('second','y',(63+y)/2+6);
+   el('second').textContent=single?'':(88-rise)+' mm';
+   attr('span','visibility',single?'hidden':'visible');
+   attr('legs','d','M98 40V'+y+'M'+end+' 40V63');
+   attr('across','d','M98 41H'+end);
+   attr('space','x',(98+end)/2);el('space').textContent=gap+' mm gap';
+   el('mm').textContent=single?'No gap':gap+' mm';
+   el('gap').disabled=single;el('gap').setAttribute('aria-valuetext',gap+' millimetres');
+   el('shapeTitle').textContent=single?'One vertical edge of 88 mm.':rise+' mm rise, '+gap+' mm gap, '+(88-rise)+' mm rise.';
+   const issues=[];
+   if(single)issues.push('The claim covers two rises. A single lip has no middle surface.');
+   else{
+     if(rise!==45)issues.push('The second rise is 45 mm, above the 43 mm limit.');
+     if(gap<=120)issues.push('The gap must be greater than 120 mm.');
+     if(gap>140)issues.push('The gap exceeds 140 mm.');
+   }
+   el('result').textContent=issues.length?'Outside the stated test':'Matches the stated dimensions';
+   el('why').textContent=issues.join(' ')||'Both rises and the gap fit the manufacturer’s test conditions.';
+   presets.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.rise===rise)));
+ }
+ presets.forEach(b=>b.onclick=()=>{rise=+b.dataset.rise;profile()});
+ el('gap').oninput=profile;
+ el('yes').onclick=()=>el('feedback').textContent='Check the lower boundary. Exactly 120 mm falls just outside the published range.';
+ el('no').onclick=()=>el('feedback').textContent='Correct. At 121 mm those dimensions would fit. That still leaves real-world grip and approach to consider.';
+ setup(false);profile();document.querySelectorAll('.js').forEach(e=>e.hidden=false);
+})();
+</script></body></html>
