@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does my panorama show the same person twice? | EEE Bench Notes</title>
+<meta name="description" content="Join two snapshots of a pier with Pip and Dot. Slide the seam and discover why a phone panorama can double a walker, cut them in half or make them vanish.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.photos img{height:225px;object-fit:contain;background:#0a0d19}
+.route{display:flex;align-items:center;gap:9px;margin:20px 0;text-align:center;font-size:16px}
+.route b{flex:1;color:var(--lime);padding:12px 6px;background:var(--card);border-radius:10px}
+.route span{background:var(--blue);width:22px;height:18px;clip-path:polygon(0 43%,65% 43%,65% 10%,100% 50%,65% 90%,65% 57%,0 57%);flex:none}
+.route b:last-child{color:var(--pink)}
+@media(max-width:540px){.route{flex-direction:column;gap:3px}.route b{width:100%}.route span{transform:rotate(90deg)}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+
+.lab > svg{max-width:540px}
+.lab svg text{font:700 18px system-ui;fill:var(--ink)}
+.lab svg .rose{fill:var(--pink)}
+.lab .modes,.lab .actions{justify-content:center}
+.lab input,button{min-height:44px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.lab .readout{min-height:6em}
+.readout strong{display:block;font-size:19px;margin-bottom:4px}
+.lab label{font-weight:bold}
+.lab output{color:var(--pink);font-weight:bold}
+details{padding:14px 18px;background:var(--card);border-radius:14px}
+summary{cursor:pointer;font-weight:bold}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+</style>
+
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+
+
+<div class="kicker">Computer vision &nbsp; / &nbsp; With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-17">17 Dec 2026</time> &nbsp; · &nbsp; 5 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Why does my panorama show <em>the same person twice?</em></h1>
+<p class="intro">Your phone builds a panorama from views taken at different moments. If your friend moves during the sweep, the phone can keep their earlier position on the left and their later position on the right.</p>
+<div class="jump"><a href="#replay">Watch the stitch</a><a href="#seam">Move the seam</a><a href="#tips">Fix the shot</a></div>
+<p>Imagine taking a photo from a pier. You start at one end of the railing and turn slowly toward the sunset. A friend in a pink jacket walks past the lighthouse. In the finished picture, they’re standing on <em>both sides</em> of it.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>Same hat. Same jacket. Did my phone just draw a second person?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Let’s look at the two views it had to work with. Count the hats in each one.</div></div>
+<figure class="lab" id="replay">
+<div class="eyeline">01 · Slow replay</div><h2>One walk, two moments</h2>
+<p>Watch the lighthouse. Which parts of the two views would you keep to make one wide picture?</p>
+<svg viewBox="0 0 400 370" role="img" aria-label="Aligned view A shows the walker left of the lighthouse. In B the walker has passed it. The joined picture keeps both positions.">
+<defs><g id="pier">
+<rect x="10" width="380" height="89" fill="#384971"/>
+<circle cx="290" cy="24" r="15" fill="#ffdfa1"/>
+<path d="M10 48L68 18 128 47 185 22 262 45 330 29 390 48V56H10" fill="#6171a0"/>
+<path d="M10 48H390V79H10" fill="#166480"/>
+<path stroke="#72bfd6" stroke-width="2" d="M22 54h26m28 4h40m43-4h19m52 4h24m22-4h26m31 4h33"/>
+<path d="M48 48h26l-9-5H55zM190 48h53l-20-8h-20z" fill="#16233c"/>
+<path d="M205 42l3-26h10l3 26z" fill="#effad7"/>
+<path d="M207 25h12l1 7h-14z" fill="#ec635a"/>
+<path d="M207 16V9h12v7z" fill="#d1fa7d"/><path d="M202 9l11-7 11 7zM204 16h18v3h-18z" fill="#122236"/>
+<path d="M10 73H390V89H10" fill="#916557"/>
+<path stroke="#eed5a2" stroke-width="3" d="M10 62H390M10 74H390M23 61V75M59 61V75M95 61V75M131 61V75M167 61V75M203 61V75M239 61V75M275 61V75M311 61V75M347 61V75M383 61V75"/>
+</g><g id="walker">
+<path d="M-10 82l10-22 10 22" stroke="#131a35" stroke-width="7" fill="none"/>
+<path d="M-15 82h9m13 0h9" stroke="white" stroke-width="4"/>
+<path d="M-16 57l7-19 9-4 9 4 7 19-6 2-3-9 2 16h-18l2-16-3 9z" fill="#ff95bd"/>
+<path stroke="#852856" d="M1 38v26" stroke-width="2"/>
+<circle cy="27" r="9" fill="#efbb89"/><path d="M-10 28Q-10 12 6 19L10 25H-3L-6 33z" fill="#161b38"/>
+<path d="M-10 23q6-17 19-1h5v3h-24z" fill="#ffa3c9"/>
+</g><clipPath id="early"><rect x="10" width="305" height="89"/></clipPath>
+<clipPath id="late"><rect x="85" width="305" height="89"/></clipPath>
+<clipPath id="result"><rect id="reveal" x="10" width="380" height="89"/></clipPath></defs>
+<g id="first"><text x="10" y="22">A · Earlier</text><g transform="translate(0 30)"><g clip-path="url(#early)"><use href="#pier"/><use href="#walker" x="140"/></g><rect id="trimA" x="200" width="115" height="89" fill="#070e23" opacity=".76"/></g></g>
+<g id="second"><text x="85" y="142">B · Later</text><g transform="translate(0 150)"><g clip-path="url(#late)"><use href="#pier"/><use href="#walker" x="260"/></g><rect id="trimB" x="85" width="115" height="89" fill="#070e23" opacity=".76"/></g></g>
+<g id="third"><text x="10" y="262" class="rose">Joined picture</text><g transform="translate(0 270)" clip-path="url(#result)"><use href="#pier"/><use href="#walker" x="140"/><use href="#walker" x="260"/></g></g>
+<path id="dividing" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" d="M200 29V359"/>
+</svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="step">Next step</button><button id="reset">Reset</button></div>
+<div class="readout" role="status"><strong id="stage">Two hats in the final picture</strong><span id="note">A supplies the left half. B supplies the right. Each half contains a real sighting of the same walker.</span></div>
+<figcaption>The two views are already lined up. Shading marks the discarded pieces. The dashed line is the join, called a <strong>seam</strong>. This two-view illustration simplifies a longer sweep.</figcaption></figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>I could do that with two prints and a pair of scissors.</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try it. Keep the same prints, but move your scissors a little to the left.</div></div>
+<h2>How engineers beat the limit</h2>
+<p>From where you’re standing, the whole pier won’t fit inside one camera view. The camera can see more of it by turning, but now one end of your picture is older than the other. That’s the price of getting a wider view this way.</p>
+<p>To see how software joins the pictures, look for details you can recognize in both. A corner of the lighthouse roof makes a useful landmark. One patch of clear sky looks much like the next. And matching the pink hat would be a mistake. Line up the hats and you’ll pull the lighthouse apart.</p>
+<div class="route"><b>Match landmarks</b><span></span><b>Line up views</b><span></span><b>Pick a seam</b><span></span><b>Blend edges</b></div>
+<p>Once it has enough matches, a stitching program can stretch and reposition the views to fit a common surface. Engineers call this alignment <strong>registration</strong>. In the middle, both views cover the same part of the pier. That shared area is the <strong>overlap</strong>.</p>
+<p>Inside the overlap, the program has a choice. Which view supplies each piece? A seam can bend around a face or follow an edge where the pictures already look alike. Blending softens small changes in brightness near the join. Mix a pink jacket with empty sea, though, and you may get a transparent-looking ghost.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>What if I cut right down the middle of the empty space between the two jackets?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try the middle twice. On the second try, have your friend walk the other way.</div></div>
+<figure class="lab" id="seam"><div class="eyeline">02 · The scissors test</div><h2>Can you keep exactly one walker?</h2>
+<p>Keep A to the left of the line and B to the right. Start at 100 and double the seam position to 200. Predict the count before you move it.</p>
+<svg viewBox="0 0 400 160" role="img" aria-labelledby="description">
+<title id="description">At 100 the seam keeps only the later walker.</title>
+<defs><clipPath id="keepA"><rect id="left" x="10" width="90" height="89"/></clipPath>
+<clipPath id="keepB"><rect id="right" x="100" width="290" height="89"/></clipPath></defs>
+<text x="10" y="24">A</text><text x="372" y="24">B</text>
+<g transform="translate(0 33)">
+<g clip-path="url(#keepA)"><use href="#pier"/><use id="personA" href="#walker" x="140"/></g>
+<g clip-path="url(#keepB)"><use href="#pier"/><use id="personB" href="#walker" x="260"/></g>
+<path d="M100 90v6m100-6v6m100-6v6" stroke="#fff" stroke-width="2"/>
+<g text-anchor="middle"><text x="100" y="117">100</text><text x="200" y="117">200</text><text x="300" y="117">300</text></g>
+<g id="cut" transform="translate(100)"><path d="M0 -5V89" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/><path d="M-8-16H8L0-5Z" fill="#ffa8c5"/></g></g></svg>
+<div class="js" hidden>
+<label for="position">Seam position · <output id="value" for="position">100 units</output></label>
+<input id="position" type="range" min="90" max="310" step="5" value="100">
+<div class="modes" aria-label="Seam presets" role="group"><button data-x="100">Left · 100</button><button data-x="200">Middle · 200</button><button data-x="300">Right · 300</button></div>
+<div class="modes" aria-label="Walker direction" role="group"><button id="forward" aria-pressed="true">Walk right →</button><button id="reverse" aria-pressed="false">Walk left ←</button></div></div>
+<div class="readout" role="status"><strong id="count">1 whole walker</strong><span id="reason">B keeps the later walker. A ends before the earlier one.</span></div>
+<figcaption>Illustrative drawing units from the left edge of the canvas. A straight cut with no blending makes the choice visible. Real devices use different stitching methods.</figcaption></figure>
+<details><summary>Check all three results by hand</summary>
+<p>Walking right, the jacket starts at position 140 and ends at 260. At 100 only B’s walker survives. At 200, 140 is on A’s side and 260 is on B’s side, so you see both. At 300 only A’s walker survives.</p>
+<p>Walking left swaps the positions. At 200, A’s walker is on the right and B’s is on the left. Both get cut away. Each figure extends 16 units on either side of its center. Put the line inside that span and you’ll clip the figure.</p></details>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>Wait. When I walk left, I vanish at 200. I was in both photos!</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>And both photos also caught a patch of empty pier. You kept those two patches.</div></div>
+<h2>Two clues in real photos</h2>
+<p>Look for the first place a familiar shape stops making sense. The two pictures below show different stitching errors. Neither photo alone tells us which algorithm made the decision.</p>
+<div class="photos">
+<figure class="hardware"><img src="../assets/panorama-glitch.jpg" width="960" height="549" alt="Yellow arrows point to a shortened blue truck and fragments of passing traffic in a roadside panorama."><figcaption><b>Follow the truck.</b> Look at the gap behind the cab. A join through a moving vehicle can leave only part of it in the picture.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:20220318_Stitching_anomalies_in_smartphone_panoramic_photograph.jpg">Smartphone panorama</a> · RCraig09 · Wikimedia Commons · 960 px preview, arrows in source · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/panorama-refinery.jpg" width="500" height="355" alt="A white diagonal parking line suddenly shifts sideways halfway across the asphalt near a refinery."><figcaption><b>Trace the paint.</b> The parking line jumps at a join in this four-photo panorama in Lysekil, Sweden. Even a stationary feature can fail to line up.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Stitching_error.jpg">Stitching error</a> · W.carter · Wikimedia Commons · 500 px preview · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+</div>
+<p>Here’s a quick way to see why a fixed scene can be tricky. Hold a thumb up against a distant door frame. Close one eye, then switch eyes. Your thumb seems to jump sideways. That shift with viewpoint is <strong>parallax</strong>. If you sidestep while shooting, lining up the distant lighthouse can leave a nearby railing out of place.</p>
+<h2>Why can’t the phone always pick one?</h2>
+<p>Two pink jackets might really belong to two friends. An automatic fix risks erasing someone who ought to be there. And if a person blocks the same railing post in every view, there’s no clear picture of that post to borrow.</p>
+<p><a href="https://www.microsoft.com/en-us/research/publication/eliminating-ghosting-and-exposure-artifacts-in-image-mosaics/">Microsoft researchers</a> described a way to select which appearances of moving objects to keep. <a href="https://research.google/pubs/robust-image-stitching-using-multiple-registrations/">Google researchers</a> explored several possible alignments and gave worse scores to choices likely to repeat or tear objects. That takes more comparisons. These are examples of engineering approaches, and your phone may use another method.</p>
+<section class="quiz"><h2>Would a faster shutter fix the twins?</h2><p>Suppose both hats are already perfectly sharp. Which change directly avoids combining two sightings?</p>
+<div class="actions js" hidden><button id="speed">Shorter exposure</button><button id="single">One wide photo</button></div>
+<p id="feedback" role="status">A shorter exposure can freeze motion within each view. A single wide shot avoids the gap between panorama views.</p></section>
+<h2 id="tips">What to try on the pier</h2>
+<ol><li><strong>For a group photo,</strong> use a single wide shot if everyone fits. Otherwise ask friends to hold their places until the entire sweep ends.</li>
+<li><strong>For a busy scene,</strong> wait for a gap in traffic. Turn in place and follow the camera’s guide. For example, <a href="https://support.google.com/pixelcamera/answer/14106982?hl=en">Pixel Camera</a> asks you to pause briefly at each dot. Keep some distance from nearby railings.</li>
+<li><strong>If you saved the separate shots,</strong> open them in a stitcher such as <a href="https://hugin.sourceforge.io/docs/manual/Hugin_Mask_tab.html">Hugin</a>. Mark the unwanted copy with an exclusion mask. First check that another view covers that spot with the background you want. A flattened panorama alone won’t give you those discarded pieces.</li></ol>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>So if I want a photo of who was there at one moment, I’ll take a group shot first.</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Then take the panorama for the view. And count the hats before everyone goes home.</div></div>
+<p><strong>Keep exploring</strong> · <a href="./rolling-vs-global-shutter.html">Why straight parts can bend within a single frame</a> · <a href="./video-stabilization-crop.html">Why your phone zooms in when video starts</a></p>
+</article></main>
+<footer><strong>Sources and bench notes</strong><p><a href="https://helpguide.sony.net/dsc/1520/v1/en/contents/TP0000586864.html">Sony’s sweep panorama guide</a> · <a href="https://research.google/blog/seamless-google-street-view-panoramas/">Google on parallax and seams</a> · <a href="https://research.google/pubs/robust-image-stitching-using-multiple-registrations/">Multiple alignments and duplication</a> · <a href="https://www.microsoft.com/en-us/research/publication/eliminating-ghosting-and-exposure-artifacts-in-image-mosaics/">Moving objects and ghosting</a> · <a href="https://hugin.sourceforge.io/docs/manual/Hugin_Mask_tab.html">Hugin masks</a></p>
+<p>Created with AI assistance for Thisandu’s EEE Bench Notes. Pip and Dot are fictional. The pier drawings, positions and sequence are illustrative. The controls work locally and don’t access your camera.</p><a href="../#posts">Browse all posts ↑</a></footer>
+<script>(()=>{
+const by=id=>document.getElementById(id);
+const steps=[
+ ['1 · Take view A','The walker is left of the lighthouse. The pier continues beyond this view.'],
+ ['2 · Take view B','The walker has passed the lighthouse. The lighthouse stays lined up.'],
+ ['3 · Choose the seam','Discard the shaded parts. Both pink jackets are still in the bright areas.'],
+ ['4 · Join the pieces','The left half comes from A and the right from B. One walker appears twice.']
+];
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+let stage=-1, timer, playing=false, wipe=null;
+function draw(s,animate=false){
+ stage=s;
+ wipe?.cancel();
+ wipe=null;
+ by('second').style.opacity=s>0?1:0;
+ by('third').style.opacity=s===3?1:0;
+ for(const id of ['trimA','trimB','dividing'])by(id).style.visibility=s>=2?'visible':'hidden';
+ by('stage').textContent=steps[s][0];
+ by('note').textContent=steps[s][1];
+ if(animate&&!reduced.matches){
+  const row=by(['first','second','dividing','third'][s]);
+  wipe=row.animate(s===3?[{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0 0 0)'}]:[{opacity:0},{opacity:1}],{duration:s===3?900:480,fill:'none'});
+ }
+}
+function pause(){
+ clearTimeout(timer);
+ playing=false;
+ if(wipe?.playState==='running')wipe.pause();
+ by('play').textContent=stage===3?'Replay':stage<0?'Play':'Resume';
+}
+function advance(){
+ if(stage===3){pause();return}
+ draw(stage+1,true);
+ timer=setTimeout(advance,stage===3?1050:2050);
+}
+by('play').onclick=()=>{
+ if(playing){pause();return}
+ playing=true;
+ by('play').textContent='Pause';
+ if(wipe?.playState==='paused')wipe.play();
+ else if(stage<0||stage===3){stage=-1;advance();return}
+ timer=setTimeout(advance,stage===3?1050:2050);
+};
+function manual(s){draw(s);pause();by('play').textContent=s===3?'Replay':'Play'}
+by('reset').onclick=()=>manual(0);
+by('step').onclick=()=>manual((stage+1)%4);
+reduced.addEventListener('change',()=>manual(Math.max(0,stage)));
+let reverse=false;
+const slider=by('position');
+function update(){
+ const x=+slider.value, a=reverse?260:140, b=reverse?140:260;
+ by('personA').setAttribute('x',a);
+ by('personB').setAttribute('x',b);
+ by('left').setAttribute('width',x-10);
+ by('right').setAttribute('x',x);
+ by('right').setAttribute('width',390-x);
+ by('cut').setAttribute('transform','translate('+x+')');
+ by('value').textContent=x+' units';
+ slider.setAttribute('aria-valuetext',x+' drawing units');
+ for(const btn of document.querySelectorAll('[data-x]'))btn.setAttribute('aria-pressed',+btn.dataset.x===x);
+ by('forward').setAttribute('aria-pressed',!reverse);
+ by('reverse').setAttribute('aria-pressed',reverse);
+ const fullA=x>=a+16, fullB=x<=b-16, total=Number(fullA)+Number(fullB);
+ const cutA=Math.abs(x-a)<16, cutB=Math.abs(x-b)<16;
+ const count=total+' whole walker'+(total===1?'':'s')+(cutA||cutB?' + 1 fragment':'');
+ const reason=cutA||cutB?'The seam cuts through the '+(cutA?'earlier':'later')+' figure. Move past the jacket to keep or remove that sighting.':
+ total===2?'A keeps the first sighting and B keeps the second. Both are visible.':
+ !total?'Both sightings fall on discarded sides. Only the empty pier remains.':
+ fullA?'A keeps the earlier walker. B starts beyond the later one.':'B keeps the later walker. A ends before the earlier one.';
+ by('count').textContent=count;
+ by('reason').textContent=reason;
+ by('description').textContent=count+'. '+reason;
+}
+slider.oninput=update;
+for(const btn of document.querySelectorAll('[data-x]'))btn.onclick=()=>{slider.value=btn.dataset.x;update()};
+by('forward').onclick=()=>{reverse=false;update()};
+by('reverse').onclick=()=>{reverse=true;update()};
+update();
+by('feedback').textContent='Choose a shot to see what changes.';
+for(const id of ['speed','single'])by(id).onclick=()=>{
+ by('speed').setAttribute('aria-pressed',id==='speed');
+ by('single').setAttribute('aria-pressed',id==='single');
+ by('feedback').textContent=id==='speed'?'You can get two very sharp hats. Shortening each exposure still leaves a gap between the views.':'Yes. One wide photo avoids the second sighting from a later view, provided the whole group fits.';
+};
+document.querySelectorAll('.js').forEach(el=>el.hidden=false);
+})();
+</script></body></html>
