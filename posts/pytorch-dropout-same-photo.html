@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does my neural network give different answers for the same photo? | EEE Bench Notes</title>
+<meta name="description" content="Follow a husky photo through two dropout masks and an evaluation pass. Try every combination and see why PyTorch model.eval() and no_grad() do different jobs.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.photos img{height:225px;object-fit:contain;background:#0a0d19}
+.route{display:flex;align-items:center;gap:9px;margin:20px 0;text-align:center;font-size:16px}
+.route b{flex:1;color:var(--lime);padding:12px 6px;background:var(--card);border-radius:10px}
+.route span{background:var(--blue);width:22px;height:18px;clip-path:polygon(0 43%,65% 43%,65% 10%,100% 50%,65% 90%,65% 57%,0 57%);flex:none}
+.route b:last-child{color:var(--pink)}
+@media(max-width:540px){.route{flex-direction:column;gap:3px}.route b{width:100%}.route span{transform:rotate(90deg)}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+
+.lab > svg{max-width:540px}
+.lab svg text{font:700 18px system-ui;fill:var(--ink)}
+.lab svg .rose{fill:var(--pink)}
+.lab .modes,.lab .actions{justify-content:center}
+.lab input,button{min-height:44px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.lab .readout{min-height:6em}
+.readout strong{display:block;font-size:19px;margin-bottom:4px}
+.lab label{font-weight:bold}
+.lab output{color:var(--pink);font-weight:bold}
+details{padding:14px 18px;background:var(--card);border-radius:14px}
+summary{cursor:pointer;font-weight:bold}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+
+.lab .readout{min-height:6.5em}
+.lab .modes button,.lab .actions button,.quiz button{min-height:44px}
+.lab .modes{margin:10px 0}
+.lab .rule{margin-top:14px;display:block}
+.lab svg .green{fill:var(--lime)}
+.lab svg .minor{font-size:16px;fill:var(--faint)}
+.photos img{object-fit:contain;background:#090e1d;height:auto;max-height:380px}
+@media(prefers-reduced-motion:reduce){.lab svg .beam,.lab svg .direction{transition:none}}
+
+.lab input[type=range]{width:100%;display:block;accent-color:var(--pink);margin:0 0 10px}
+.lab .readout{min-height:7em}
+.lab .modes [aria-pressed=true]{background:var(--lime);color:#0e1120}
+.lab .modes{flex-wrap:wrap}
+.lab svg .number{font-size:23px}
+.lab svg .minor{font-size:17px}
+.lab .modes{margin:8px 0 12px}
+.lab .readout{min-height:7em}
+.lab .label{font-size:16px;fill:var(--faint)}
+.lab .readout strong{line-height:1.4}
+.lab .pick{font-weight:bold;text-align:center}
+
+
+.credit{display:block;font-size:14px;line-height:1.5;margin-top:8px;color:var(--faint)}
+
+
+.photos img{aspect-ratio:4/3}
+.lab .modes button,#answers button{flex:1 1 120px}
+#answers[hidden]{display:none}
+.lab .readout{min-height:7em}
+#net text{font-size:18px;text-anchor:middle}
+#net .v{fill:var(--lime);font-size:23px}
+#net .muted{fill:var(--faint)}
+#net .cut{fill:var(--pink)}
+#net path{fill:none;stroke:#7281a3;stroke-width:2}
+#net .dots{transition:transform .65s ease-in-out}
+#net .dots circle{opacity:0;fill:#d1fa7d;stroke:#101629;stroke-width:2}
+#net .dots .out{fill:#ffa8c5}
+#net .lane{fill:#232e4e}
+#net .pass{fill:#30484b}
+#net .blocked{fill:#4d2a44}
+#net .solid{fill:#282b43}
+#net .rail{stroke-dasharray:4 5}
+#net .invisible{opacity:0}
+#labBtns button{min-width:65px;flex:1;padding:11px 4px;font-size:16px}
+.lab #labBtns [aria-pressed=false]{border-style:dashed}
+#addition{text-align:center;font-variant-numeric:tabular-nums;font-weight:700;font-size:22px}
+#meter{position:relative;margin:17px 5px 4px;height:14px;border-radius:7px;background:linear-gradient(90deg,#ffa8c5 0%,#646d8d 48%,white 49%,white 51%,#646d8d 52%,#d1fa7d)}
+#needle{position:absolute;top:-6px;left:25%;width:10px;height:26px;background:#0e1120;border:2px solid white;border-radius:4px;transform:translateX(-50%)}
+pre{font:15px/1.65 monospace;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;background:#181f36;border-radius:14px}
+pre code{font-size:inherit}
+#grid{margin:12px 0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#grid div{border:1px solid #697899;background:#14192c;padding:6px 2px;border-radius:9px;text-align:center}
+#grid b{display:block;font-size:20px;color:var(--lime)}
+#grid div.current{outline:2px solid white;background:#303e60}
+@media(max-width:480px){#grid{grid-template-columns:repeat(2,1fr)}pre{font-size:13px;padding:10px}}
+</style>
+
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+
+
+
+
+
+
+
+<div class="kicker">Neural networks &nbsp; / &nbsp; With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-18">18 Dec 2026</time> &nbsp; · &nbsp; 6 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Why does my neural network give different answers for the <em>same photo?</em></h1>
+<p class="intro">One common cause is a training trick called <strong>dropout</strong>. If it’s still active when you ask for a prediction, it can randomly silence different signals on each run, even when the image and the learned weights stay exactly the same.</p>
+<div class="jump"><a href="#replay">Follow a prediction</a><a href="#switches">Try all eight patterns</a><a href="#fix">Check your PyTorch code</a></div>
+<p>You’re building a photo sorter. You drag a picture into it and get “husky”. You click again and get “wolf”. Nobody retrained anything. Did the program even see the same dog?</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>Maybe the second time it cropped out the ears?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Let’s prepare the photo once and feed the very same array of numbers through twice. That takes the crop out of the mystery.</div></div>
+<div class="photos">
+<figure class="hardware"><img src="../assets/husky-snow.jpg" width="960" height="720" alt="A black and white husky with upright ears resting in snow among trees."><figcaption><b>Our fixed input.</b> Follow this husky through every run. Even the snow stays put.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Snowhusky.jpg">Snowhusky</a> · OriginalDogEars · Wikimedia Commons · resized to 960 px · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/wolf-grass.jpg" width="960" height="641" alt="A gray wolf lying among brown grass and green leaves with its ears upright."><figcaption><b>The other label.</b> See the similar ears? The wolf is here for comparison. We never swap it into the experiment.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Canis_lupus_laying_in_grass.jpg">Canis lupus laying in grass</a> · John and Karen Hollingsworth, U.S. Fish and Wildlife Service · public domain · Wikimedia Commons · resized to 960 px</span></figcaption></figure>
+</div>
+<h2>Three signals and a coin toss</h2>
+<p>Imagine three friends judging a photo. Two vote husky, one votes wolf. Now ask them to flip separate coins before speaking. If the two husky fans both get tails, you’ll hear a very convincing case for wolf.</p>
+<p>Inside a network, the “voices” are numbers called <strong>activations</strong>. They describe what earlier layers picked up. A dropout layer can replace some with zero for one trip through the network. Engineers call the pattern of choices a <strong>mask</strong>.</p>
+<p>A learned number called a <strong>weight</strong> decides how strongly each voice counts and which way it votes. We’ve already multiplied each signal by its weight. A contributes +2, B adds +1 and C contributes −2. A positive sum picks husky. A negative sum picks wolf. We’ll call zero a tie.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>That’s +1 for husky. Can I make wolf win without touching the photo?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try silencing A alone. But first, one rule. With a 50% chance of dropping each signal, PyTorch doubles the ones it keeps during training.</div></div>
+<figure class="lab" id="replay">
+<div class="eyeline">01 · Slow-motion prediction</div><h2>Same dog, three passes</h2>
+<p>Follow the three numbers down to the sum. The first two runs use different example masks. The third switches to evaluation mode.</p>
+<noscript><p>First, keep A and B for +4 + 2 = +6 (husky). Next, keep B and C for +2 − 4 = −2 (wolf). The diagram shows the third pass.</p></noscript>
+<svg id="net" viewBox="0 0 360 330" role="img" aria-labelledby="desc"><title id="desc">In evaluation mode the three votes +2, +1 and −2 pass through unchanged. The sum is +1 for husky.</title>
+<text x="62" y="27">A</text><text x="180" y="27">B</text><text x="298" y="27">C</text>
+<g transform="translate(62 0)">
+ <path d="M0 77V116 M0 155V187 M0 225L102.66 265"/>
+ <rect class="lane" x="-46" y="38" width="92" height="39" rx="10"/>
+ <text class="v" y="65">+2</text>
+ <rect id="gate0" class="solid" x="-46" y="116" width="92" height="39" rx="10"/>
+ <text id="rule0" y="142">Pass</text>
+ <rect class="lane" x="-46" y="187" width="92" height="38" rx="10"/>
+ <text class="v" id="val0" y="214">+2</text>
+ </g><g transform="translate(180 0)">
+ <path d="M0 77V116 M0 155V187 M0 225L0.0 265"/>
+ <rect class="lane" x="-46" y="38" width="92" height="39" rx="10"/>
+ <text class="v" y="65">+1</text>
+ <rect id="gate1" class="solid" x="-46" y="116" width="92" height="39" rx="10"/>
+ <text id="rule1" y="142">Pass</text>
+ <rect class="lane" x="-46" y="187" width="92" height="38" rx="10"/>
+ <text class="v" id="val1" y="214">+1</text>
+ </g><g transform="translate(298 0)">
+ <path d="M0 77V116 M0 155V187 M0 225L-102.66 265"/>
+ <rect class="lane" x="-46" y="38" width="92" height="39" rx="10"/>
+ <text class="v" y="65">−2</text>
+ <rect id="gate2" class="solid" x="-46" y="116" width="92" height="39" rx="10"/>
+ <text id="rule2" y="142">Pass</text>
+ <rect class="lane" x="-46" y="187" width="92" height="38" rx="10"/>
+ <text class="v" id="val2" y="214">−2</text>
+ </g>
+<g class="dots" id="dots"><circle cx="62" cy="92" r="7"/><circle cx="180" cy="92" r="7"/><circle cx="298" cy="92" r="7"/></g>
+<rect x="49" y="265" width="262" height="49" rx="14" class="lane"/><text id="sum" x="180" y="296" class="v">+1 · Husky</text>
+</svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="step">Next pass</button><button id="reset">Reset</button></div>
+<div class="readout" role="status"><strong id="stage">Evaluation · Husky</strong><span id="why">Dropout passes all three signals unchanged. Adding +2, +1 and −2 gives +1.</span></div>
+<figcaption>Illustrative scores and chosen masks for a simple sum. This page doesn’t run an image classifier. Real networks can combine many more signals, and a changed score may leave the winning label alone.</figcaption></figure>
+<h2>Why double the votes?</h2>
+<p>Watch A over many training runs. About half the time it sends zero. The rest of the time it sends +4. The long-run average is +2, the same contribution you get when you let A through unchanged in evaluation.</p>
+<p>This keeps the average size of each incoming signal familiar to the next layer. A single run can still swing wildly. And when the network does more complicated things after dropout, its final answer needn’t equal the average of all those runs.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>Hang on. How do I drop exactly half of three numbers?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>You don’t have to. Each gets its own coin. You might hear from everyone, or nobody.</div></div>
+<figure class="lab" id="switches">
+<div class="eyeline">02 · Build a mask</div><h2>Can you make a tie two ways?</h2>
+<p>Choose which signals survive a training pass. Each kept vote is doubled. Can you reach zero with some voices still speaking?</p>
+<div class="modes js" hidden id="labBtns"><button aria-pressed="false">A</button><button aria-pressed="true">B</button><button aria-pressed="true">C</button></div>
+<div id="addition">0 + 2 − 4 = −2</div>
+<div id="meter" aria-hidden="true"><span id="needle"></span></div>
+<div class="marks"><span>−6</span><span>Tie</span><span>+6</span></div>
+<div class="readout" role="status"><strong id="outcome">Wolf · −2</strong><span id="hint">B and C survive. C’s negative vote outweighs B.</span></div>
+<p><b>All eight possibilities</b> · Each box lists the surviving signals and the sum. With three independent fair coins, each pattern has a one-in-eight chance.</p>
+<div id="grid"><div id="m0">None<b>0</b></div><div id="m1">A<b>+4</b></div><div id="m2">B<b>+2</b></div><div id="m3">AB<b>+6</b></div><div id="m4">C<b>-4</b></div><div id="m5">AC<b>0</b></div><div id="m6">BC<b>-2</b></div><div id="m7">ABC<b>+2</b></div></div>
+<figcaption>Half the patterns give husky, two give wolf and two tie. These are counts in a teaching example, not accuracy figures for a trained model.</figcaption>
+</figure>
+<details><summary>Check the two ties and the average</summary><p>Drop everything, or keep just A and C. Their +4 and −4 cancel. Add all eight totals and you get +8. Divide by eight for an average of +1. Look again at the boxes. <strong>None of the eight runs actually scores +1.</strong></p></details>
+<h2>How engineers beat the limit</h2>
+<p>A photo collection has only so many different examples. A big network can do beautifully on them by relying on combinations of clues that rarely appear together elsewhere. That’s one way to <strong>overfit</strong>.</p>
+<p>During training, the network makes a guess, checks its error and adjusts its weights. Dropout keeps changing which signals are available for that guess. A signal can’t always count on a particular partner being there to rescue it. That can help the network handle unfamiliar photos.</p>
+<p>The cost is noisier practice. Turn dropout up too far and the model can struggle to learn useful combinations at all. Check performance on fresh photos. Dropout alone can’t fix a collection where every wolf happens to stand on snow.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>I already used no_grad(). Isn’t that the switch for test time?</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>That puts away the notebook for working out weight changes. The coins are still on the table.</div></div>
+<h2 id="fix">The two switches in PyTorch</h2>
+<p>For ordinary prediction with a trained model, put its layers into evaluation mode. Then run the same prepared input twice with gradient recording off. Here <code>x</code> is one fixed batch of image data and the model returns a tensor of scores.</p>
+<pre><code>import torch
+
+model.eval()
+with torch.no_grad():
+    a = model(x)
+    b = model(x)
+
+print(torch.allclose(a, b))</code></pre>
+<ul class="tips"><li><strong><code>model.eval()</code></strong> tells registered layers such as <code>nn.Dropout</code> to use evaluation behavior. Ordinary dropout now passes its input straight through.</li><li><strong><code>torch.no_grad()</code></strong> skips recording the calculations used to work out gradients. This can save memory. By itself it leaves dropout’s mode alone.</li></ul>
+<p>A result of <code>True</code> means those two sets of scores were close within the comparison tolerance. Two random masks can match by chance. Repeat the check and inspect the layer settings too.</p>
+<details><summary>Still getting different scores?</summary><p>Check for a fresh random crop or flip. If your own layer calls the function <code>F.dropout</code>, it defaults to training behavior. Inside the layer’s forward method, pass <code>training=self.training</code> to make it follow the module’s mode.</p><p>Other sources of randomness and some hardware operations can still affect results. Evaluation mode doesn’t promise identical bits across machines. If you go back to training, remember <code>model.train()</code>.</p></details>
+<section class="quiz"><div class="eyeline">Bench check</div><h2>Did the model learn between clicks?</h2>
+<p>Someone runs a fixed input twice with ordinary dropout active. The scores differ. What does that prove about the weights?</p>
+<div id="answers" hidden><button id="changed">They changed</button><button id="unsure">We can’t tell</button></div>
+<p role="status" id="feedback">We can’t tell. Changing the mask alone can change the scores while every learned weight stays fixed.</p></section>
+<aside><strong>Remember the coins.</strong> When the same photo gives two answers, check what changes on the way through the network before you spend another evening retraining it.</aside>
+<p><strong>Keep exploring</strong> · <a href="./ai-husky-wolf-snow.html">What if the model looks at the snow?</a> · <a href="./ai-confident-wrong-softmax.html">Where does a 99% confidence score come from?</a></p>
+</article></main>
+<footer><strong>Sources and bench notes</strong>
+<p>PyTorch · <a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.Dropout.html">Dropout and scaling</a> · <a href="https://docs.pytorch.org/docs/2.9/notes/autograd.html">Evaluation and gradient modes</a> · <a href="https://docs.pytorch.org/docs/2.9/generated/torch.nn.functional.dropout.html">Functional dropout</a> · <a href="https://docs.pytorch.org/docs/2.9/notes/randomness.html">Reproducibility</a> · <a href="https://docs.pytorch.org/docs/2.9/generated/torch.allclose.html">Comparing tensors</a></p>
+<p><a href="https://jmlr.org/papers/v15/srivastava14a.html">Srivastava et al. (2014) · Original dropout paper in JMLR</a> · PyTorch Forums · <a href="https://discuss.pytorch.org/t/how-to-ignore-dropout-in-saved-model-in-eval-mode/49574">Dropout during prediction</a> · <a href="https://discuss.pytorch.org/t/trained-model-is-not-giving-the-always-the-same-result-for-the-same-input/95661">Different answers on a fixed input</a></p>
+<p>Created with AI assistance for Thisandu’s EEE Bench Notes. Pip and Dot are fictional. All votes, masks and outcomes here are illustrative.</p><a href="../#posts">Browse all posts ↑</a></footer>
+<script>const $=id=>document.getElementById(id);
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const signed=x=>x<0?'−'+Math.abs(x):x?'+'+x:'0';
+const label=x=>x>0?'Husky':x<0?'Wolf':'Tie';
+const base=[2,1,-2];
+const values=mask=>base.map((v,i)=>mask===null?v:mask&(1<<i)?v*2:0);
+const total=v=>v.reduce((a,b)=>a+b,0);
+const passes=[
+ [3,'Training 1','A and B get through. With C silent, the two positive signals add up to +6.'],
+ [6,'Training 2','A goes quiet instead. B gives +2 and C gives −4. The score flips to −2 with the same photo.'],
+ [null,'Evaluation','All three signals pass unchanged. The total is +1. Run this simple sum again in evaluation and you’ll get the same answer.']
+];
+let n=0,timer=null;
+const dots=[...$('dots').children];
+function draw(){
+ const [mask,mode,note]=passes[n],v=values(mask),s=total(v);
+ $('play').textContent=timer?'Pause':n===2?'Replay':n?'Resume':'Play';
+ $('step').textContent=n===2?'Start again':'Next pass';
+ v.forEach((x,i)=>{
+  $('rule'+i).textContent=mask===null?'Pass':x?'× 2':'Drop';
+  $('gate'+i).setAttribute('class',mask===null?'solid':x?'pass':'blocked');
+  $('val'+i).textContent=signed(x);
+  $('val'+i).setAttribute('class',x?'v':'v cut');
+  dots[i].setAttribute('class',x?'':'out');
+ });
+ $('sum').textContent=signed(s)+' · '+label(s);
+ $('stage').textContent=mode+' · '+label(s);
+ $('why').textContent=note;
+ $('desc').textContent=mode+'. '+note;
+}
+function trace(){
+ if(motion.matches)return;
+ dots.forEach((dot,i)=>{
+  dot.getAnimations().forEach(a=>a.cancel());
+  const x=(1-i)*104;
+  dot.animate([{transform:'translateY(0px)',opacity:1},
+    {transform:'translateY(34px)',opacity:1,offset:.3},
+    {transform:'translateY(84px)',opacity:1,offset:.55},
+    {transform:'translateY(142px)',opacity:1,offset:.72},
+    {transform:'translate('+x+'px,171px)',opacity:0}],{duration:1300});
+ });
+}
+function pause(){
+ clearInterval(timer);timer=null;
+ dots.forEach(d=>d.getAnimations().forEach(a=>a.cancel()));
+ draw();
+}
+$('play').onclick=()=>{
+ if(timer){pause();return}
+ if(n===2)n=0;
+ timer=setInterval(()=>{
+  n++;
+  if(n===2){clearInterval(timer);timer=null}
+  draw();trace()
+ },3000);
+ draw();trace()
+};
+$('step').onclick=()=>{n=(n+1)%3;pause();trace()};
+$('reset').onclick=()=>{n=0;pause()};
+motion.addEventListener('change',pause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+let mask=6;
+const buttons=[...$('labBtns').children];
+const feedback=['All three are silent. Can you keep two and still get zero?','Only A speaks. Its original +2 doubles to +4.','B alone sends +2. Try bringing C back.','A and B agree. The only negative vote is missing.','Only C speaks. Its original −2 doubles to −4.','A and C cancel exactly. You found the tie with two voices.','B and C survive. C’s negative vote outweighs B.','Everyone speaks. During training even this all-kept pattern doubles the votes.'];
+function calculate(){
+ const v=values(mask),s=total(v);
+ buttons.forEach((b,i)=>{
+  b.setAttribute('aria-pressed',String(!!v[i]));
+  b.textContent='ABC'[i]+(v[i]?'  On':'  Off')
+ });
+ $('addition').textContent=v[0]+' + '+v[1]+(v[2]?' − 4':' + 0')+' = '+signed(s);
+ $('needle').style.left=(s+6)*100/12+'%';
+ $('outcome').textContent=label(s)+' · '+signed(s);
+ $('hint').textContent=feedback[mask];
+ [...$('grid').children].forEach((box,i)=>box.classList.toggle('current',i===mask));
+}
+buttons.forEach((b,i)=>b.onclick=()=>{mask^=1<<i;calculate()});
+const answer=$('feedback').textContent;
+$('feedback').textContent='';
+$('changed').onclick=()=>{$('feedback').textContent='Look at the two training passes. The original votes stayed fixed. What else changed?'};
+$('unsure').onclick=()=>{$('feedback').textContent=answer};
+draw();calculate();
+document.querySelectorAll('.js,#answers').forEach(el=>el.hidden=false);
+</script></body></html>
