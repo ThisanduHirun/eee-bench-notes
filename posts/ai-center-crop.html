@@ -247,6 +247,7 @@ summary{cursor:pointer;font-weight:bold}
 <div id="answers" hidden><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. A guess can be lucky. With identical image inputs and no extra clues, the model has no visual evidence of which fruit was on the left.</p></section>
 <aside><b>What to remember</b><p>Before asking why a model ignored something, look at the picture it actually received.</p></aside>
+<p>Related · <a href="./resize-segmentation-mask-labels.html">Why did resizing my segmentation mask add a new class?</a></p>
 </article></main>
 <footer><strong>Sources and bench notes</strong>
 <p><a href="https://github.com/openai/CLIP/blob/main/clip/clip.py#L79-L86">CLIP image transform</a> · <a href="https://huggingface.co/openai/clip-vit-base-patch32/blob/main/preprocessor_config.json">Model settings</a> · Torchvision <a href="https://docs.pytorch.org/vision/stable/generated/torchvision.transforms.Resize.html">Resize</a> and <a href="https://docs.pytorch.org/vision/stable/generated/torchvision.transforms.CenterCrop.html">CenterCrop</a></p>
