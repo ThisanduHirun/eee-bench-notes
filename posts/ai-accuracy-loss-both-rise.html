@@ -196,6 +196,7 @@ caption{text-align:left;font-weight:700;color:var(--blue);margin-top:16px}
 <li><b>Running a training job?</b> Save a snapshot, called a checkpoint, using a metric you choose in advance. In Keras, use <code>ModelCheckpoint</code> with <code>save_best_only=True</code> and maximize <code>val_accuracy</code> or minimize <code>val_loss</code> as appropriate. Check the metric names in your training log.</li></ul>
 <p>These two scores alone can’t diagnose overfitting. Compare training and validation results across several passes. Once you’ve chosen a model, evaluate it on a separate test set you kept out of that choice.</p>
 <section class="quiz"><h2>One last berry</h2><p>The correct fruit goes from 60% to 90%. Does accuracy improve on this photo?</p><div id="answers" class="js" hidden><button id="yes">Yes</button><button id="no">No</button></div><p id="feedback" role="status">Both predictions are correct. Loss drops from 0.511 to 0.105.</p></section>
+<p>Related · <a href="./pytorch-predicts-mean.html">Why does my PyTorch model keep predicting the average?</a></p>
 <aside><b>Keep exploring</b><p><a href="./ai-confident-wrong-softmax.html">What if the correct fruit isn’t even on the menu?</a></p><p><a href="./pytorch-dropout-same-photo.html">Why does the same photo get different answers?</a></p></aside>
 </article></main>
 <footer><b>Sources and bench notes</b>
