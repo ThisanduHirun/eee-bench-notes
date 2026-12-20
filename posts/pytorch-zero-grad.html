@@ -265,6 +265,7 @@ train(False)
 <div id="answers" hidden><button id="yes">Yes</button><button id="no">No</button></div>
 <p role="status" id="feedback">No. Clear once before the first group. Let all four contribute, then step once. Clearing just before the step would erase the work you need.</p></section>
 <aside><b>A quick debugging trick</b><p>Inspect one parameter and its gradient before and after the second update. Check that the parameter survives the reset, and that the note starts fresh when you intended it to. On a GPU, <a href="./pytorch-loss-item-slow.html">reading a number in every loop can affect timing</a>.</p></aside>
+<p>Related · <a href="./pytorch-adam-first-step-oom.html">Why does PyTorch run out of GPU memory on the first Adam step?</a></p>
 </article></main>
 <footer><strong>Sources and bench notes</strong>
 <p>PyTorch · <a href="https://docs.pytorch.org/docs/2.7/generated/torch.Tensor.grad.html">Tensor.grad</a> · <a href="https://docs.pytorch.org/docs/2.7/generated/torch.optim.Optimizer.zero_grad.html">zero_grad</a> · <a href="https://docs.pytorch.org/docs/2.7/generated/torch.optim.SGD.html">SGD</a> · <a href="https://docs.pytorch.org/tutorials/recipes/recipes/zeroing_out_gradients.html">Training loop</a> · <a href="https://docs.pytorch.org/docs/2.7/generated/torch.nn.BatchNorm2d.html">BatchNorm</a><br><a href="https://huggingface.co/docs/transformers/main/grad_accumulation">Hugging Face · Gradient accumulation</a> · <a href="https://discuss.pytorch.org/t/visual-explanation-for-zero-grad/107728">A reader’s question on the PyTorch forum</a></p>
