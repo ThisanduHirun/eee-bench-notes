@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does OpenCV give a 10 × 10 square an area of 81? | EEE Bench Notes</title>
+<meta name="description" content="Trace pixel centres, resize a rectangle and measure a real coin with OpenCV. Discover when contourArea can be larger or smaller than countNonZero.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+
+.lab > svg{max-width:540px}
+.lab svg text{font:700 18px system-ui;fill:var(--ink)}
+.lab svg .rose{fill:var(--pink)}
+.lab .modes,.lab .actions{justify-content:center}
+.lab input,button{min-height:44px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.lab .readout{min-height:6em}
+.readout strong{display:block;font-size:19px;margin-bottom:4px}
+.lab label{font-weight:bold}
+.lab output{color:var(--pink);font-weight:bold}
+details{padding:14px 18px;background:var(--card);border-radius:14px}
+summary{cursor:pointer;font-weight:bold}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+.credit{display:block;font-size:14px;line-height:1.5;margin-top:8px;color:var(--faint)}
+.lab button{flex:auto}
+.lab .readout{min-height:6em}
+.photos img{height:255px;object-fit:contain;background:#101629}
+.lab .modes [aria-pressed=true]{background:var(--lime);color:#101629}
+.lab .readout strong{line-height:1.35}
+.lab > svg{max-width:480px}
+.lab svg .green{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .minor{font-size:16px;fill:var(--faint)}
+.lab .actions button,.lab .modes button{padding:10px;min-width:76px}
+.lab svg .lime{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab input{width:100%;accent-color:var(--pink)}
+.lab svg text{font-size:19px}
+@media(max-width:520px){.lab button{font-size:14px}.photos img{height:auto;max-height:300px}}
+.jump a{padding:7px 0}
+.chat:not(.right) .say.speech:before{border-radius:0;transform:rotate(45deg);left:-6px;background:#21293f}
+.chat .say.speech:after{display:none}
+.lab .readout{min-height:5em}
+.lab .actions button,.lab .modes button{min-width:65px}
+.lab .line{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lab .modes button{padding:10px 8px}
+.lab .modes button:hover{background:#394361;color:white}
+.lab .readout{line-height:1.5;min-height:6em}
+.lab svg{display:block}
+.lab .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair>div{background:#0c1121;padding:10px;border-radius:12px;text-align:center;font-size:15px}
+.pair b{display:block;font-size:24px;line-height:1.4}
+#trace{transition:stroke-dashoffset .8s ease}
+#token{transition:transform .8s ease}#inside{transition:opacity .5s .4s}
+#status{min-height:6em}
+.lab svg#grid,.lab svg#walk{max-width:315px}
+.coin svg{display:block;width:100%;max-width:305px;margin:auto;background:#0a0f20;border-radius:9px}
+#result,#verdict{min-height:4.6em}
+.lab .modes button{min-width:56px}
+[hidden]{display:none!important}
+pre{background:#0b1021;padding:12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+@media(max-width:480px){#test .modes button{flex:1 1 40%}pre{font-size:13px}.pair>div{padding:8px 3px}.pair b{font-size:21px}.lab .modes button{font-size:14px}#status{min-height:8em}}
+</style>
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+<div class="kicker">How engineers beat the limit &nbsp; / &nbsp; Computer vision</div>
+<div class="small"><time datetime="2026-12-21">21 Dec 2026</time> &nbsp; · &nbsp; 6 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Why does OpenCV give a 10 × 10 square <em>an area of 81?</em></h1>
+<p class="intro">The square contains 100 pixels. OpenCV’s <code>contourArea</code> measures the shape you get by joining the centres of the boundary pixels. Ten centres span nine gaps, so that shape covers 9 × 9 = 81 square pixels.</p>
+<div class="jump"><a href="#lab">Resize the square</a><a href="#replay">Trace the edge</a><a href="#test">Measure a coin</a></div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>I’m building a coin sorter. Before I try anything round, I gave it a perfect square. It’s already lost 19 pixels!</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Make the square just one pixel wide. How much area do you think it’ll report then?</div></div>
+<figure class="lab" id="lab">
+<div class="eyeline">01 · The vanishing strip</div>
+<h2>Can you get zero with ten pixels left?</h2>
+<p>Each tile is a selected pixel. The lime dots mark their centres. Pink shows the outline OpenCV would trace on this filled rectangle.</p>
+<svg viewBox="0 0 300 300" id="grid" role="img" aria-label="A rectangle of pixel tiles with an outline inset by half a tile on every side.">
+<defs><pattern id="tile" patternUnits="userSpaceOnUse" width="24" height="24"><rect width="24" height="24" fill="#293754" stroke="#7181a1"/><circle cx="12" cy="12" r="2.4" fill="#d1fa7d"/></pattern></defs>
+<g id="rects" transform="translate(30 30)"><rect id="cells" width="240" height="240" fill="url(#tile)"/><path id="outline" d="M12 12H228V228H12Z" fill="#ff95bf22" stroke="#ffa8c5" stroke-width="3" stroke-linejoin="round"/><circle id="point" cx="12" cy="12" r="4" fill="#ffa8c5" opacity="0"/></g></svg>
+<div class="js" hidden>
+<div class="line"><label for="wide">Width</label><output id="w" for="wide">10 pixels</output></div><input type="range" min="1" max="12" value="10" id="wide">
+<div class="line"><label for="tall">Height</label><output id="h" for="tall">10 pixels</output></div><input type="range" min="1" max="12" value="10" id="tall">
+<div class="modes"><button id="square">10 × 10</button><button id="strip">1 × 10</button><button id="tiny">1 × 1</button></div></div>
+<div class="pair"><div>Pixel count<b class="lime" id="number">100</b></div><div>Area in px²<b class="pink" id="area">81</b></div></div>
+<div class="readout" role="status" id="result">Ten columns by ten rows give 100 pixels. The outline spans nine gaps in each direction. For a 1 × 10 strip those gaps become 0 × 9, so the area is zero.</div>
+<figcaption>This illustrated model uses solid, axis-aligned rectangles on a square grid. One pixel spacing is one unit of length.</figcaption></figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>The strip’s still there. I can see all ten dots.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Now imagine stretching a rubber band around ten nails in a perfectly straight line. There’s no space inside the loop.</div></div>
+<h2>Two questions hiding in one word</h2>
+<p>A camera gives the sorter a grid of brightness values. To separate a bright coin from a dark background, we can make a <b>mask</b>. Give each selected pixel a value of 255 and everything else a zero.</p>
+<p>If we want to know how many pixels passed that test, <a href="https://github.com/opencv/opencv/blob/4.12.0/modules/core/include/opencv2/core.hpp#L580-L597">countNonZero</a> counts every nonzero entry in the single-channel mask once. A value of 255 still counts as one.</p>
+<p>If we want to describe the rim, <a href="https://github.com/opencv/opencv/blob/4.12.0/doc/py_tutorials/py_imgproc/py_contours/py_contours_begin/py_contours_begin.markdown">findContours</a> can give us a sequence of points. Join them and close the loop to make a polygon, a shape with straight sides. <a href="https://github.com/opencv/opencv/blob/4.12.0/modules/imgproc/include/opencv2/imgproc.hpp#L4130-L4159">contourArea</a> uses the coordinates to calculate the space inside it.</p>
+<figure class="lab" id="replay">
+<div class="eyeline">02 · A smaller square</div><h2>Walk the four corners</h2>
+<p>Start on the top left dot. Count the gaps as the white marker moves around this 4 × 4 mask.</p>
+<svg id="walk" viewBox="0 0 300 300" role="img" aria-label="Four rows of four pixels. A closed square joins the corner centres and spans three intervals on each side.">
+<defs><pattern id="bigTile" width="60" height="60" patternUnits="userSpaceOnUse" x="30" y="30"><rect width="60" height="60" fill="#293754" stroke="#7181a1" stroke-width="2"/></pattern></defs>
+<rect x="30" y="30" width="240" height="240" fill="url(#bigTile)"/>
+<path id="inside" d="M60 60V240H240V60Z" fill="#ffa8c539"/><circle cx="60" cy="60" r="4" fill="#d1fa7d"/><circle cx="60" cy="120" r="4" fill="#d1fa7d"/><circle cx="60" cy="180" r="4" fill="#d1fa7d"/><circle cx="60" cy="240" r="4" fill="#d1fa7d"/><circle cx="120" cy="60" r="4" fill="#d1fa7d"/><circle cx="120" cy="120" r="4" fill="#d1fa7d"/><circle cx="120" cy="180" r="4" fill="#d1fa7d"/><circle cx="120" cy="240" r="4" fill="#d1fa7d"/><circle cx="180" cy="60" r="4" fill="#d1fa7d"/><circle cx="180" cy="120" r="4" fill="#d1fa7d"/><circle cx="180" cy="180" r="4" fill="#d1fa7d"/><circle cx="180" cy="240" r="4" fill="#d1fa7d"/><circle cx="240" cy="60" r="4" fill="#d1fa7d"/><circle cx="240" cy="120" r="4" fill="#d1fa7d"/><circle cx="240" cy="180" r="4" fill="#d1fa7d"/><circle cx="240" cy="240" r="4" fill="#d1fa7d"/>
+<path id="trace" d="M60 60V240H240V60Z" stroke="#ffa8c5" fill="none" stroke-width="5" stroke-dasharray="720" stroke-dashoffset="0"/>
+<g id="token" style="transform:translate(60px,60px)"><circle r="10" fill="#fff" stroke="#11182b" stroke-width="3"/></g></svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="next">Next step</button><button id="reset">Reset</button></div>
+<div class="readout" role="status" id="status">Sixteen pixels sit in the mask. The closed square spans three gaps each way and encloses 9 px².</div>
+<figcaption>With CHAIN_APPROX_SIMPLE, OpenCV can store just the endpoints of a straight run. Here four corner points preserve the outline. That saves you from keeping every point along the sides, but the outer trace alone says nothing about the interior.</figcaption></figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>I’ll just add 19 to every answer.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>First try that on the little square. Then let’s try a coin where the outline actually wins.</div></div>
+<details><summary>Why the missing amount changes</summary><p>A filled rectangle of width W and height H contains W × H pixels. Its centre-to-centre area is (W − 1) × (H − 1). Subtracting gives W + H − 1. That’s 19 for the big square and 7 for the little one.</p><p>These formulas assume a solid rectangle aligned with the grid. A coin has diagonal steps, and a mask can have gaps inside it. There’s no single correction to add.</p></details>
+<h2>Try the sorter on a real photograph</h2>
+<div class="photos" id="photos">
+<figure class="hardware"><img src="../assets/euro-flight.jpg" width="500" height="391" alt="Euro coins against black, including a bright one-euro coin at lower left."><figcaption><b>Find the €1 on the lower left.</b> We’ll use a square around this one coin. Look at the dark detail around the big numeral.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Eurom%C3%BCnzen.jpg">Euromünzen</a> · Werner Wunderl · Wikimedia Commons · 500 px preview. The cropped, resized masks and contour plots below share the photo’s <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> licence.</span></figcaption></figure>
+<figure class="hardware"><img src="../assets/coin-pile.jpg" width="500" height="459" alt="A crowded pile of overlapping euro coins with partially hidden rims."><figcaption><b>Now trace a coin in this pile.</b> Hidden rims make it hard to isolate a single object. We leave this picture out of the calculation.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Pile_of_coins.jpg">Pile of coins</a> · Quiorm · Wikimedia Commons · 500 px preview · <a href="https://commons.wikimedia.org/wiki/File:Pile_of_coins.jpg">copyrighted free use</a></span></figcaption></figure>
+</div>
+<p>Here’s the surprise. At a coarse resolution, resizing blends some dark marks with their brighter neighbours. At finer resolutions, more of those marks can fall below the <a href="https://github.com/opencv/opencv/blob/4.12.0/doc/py_tutorials/py_imgproc/py_thresholding/py_thresholding.markdown">brightness threshold</a>. They disappear from the count, yet the outer rim can still surround them.</p>
+<figure class="lab" id="test"><div class="eyeline">03 · OpenCV 4.12.0 results</div>
+<h2>When does the outline overtake the count?</h2>
+<p>Switch grid sizes. Lime marks pixels brighter than 90 on a 0–255 scale. Pink follows the outer contour. Compare the two numbers <b>within each grid</b>.</p>
+<div class="modes js" hidden><button id="n16">16 × 16</button><button id="n32">32 × 32</button><button id="n64">64 × 64</button><button id="n128">128 × 128</button></div>
+<div class="coin" id="coin16" data-count="160" data-area="140.0" data-full="160">
+<svg viewBox="0 0 16 16" role="img" aria-label="Coin mask on a 16 by 16 grid. Lime pixels pass the brightness test. Pink traces the outer contour."><g shape-rendering="crispEdges"><path fill="#d1fa7d" d="M4 1h7v1H4ZM3 2h9v1H3ZM2 3h11v1H2ZM2 4h12v1H2ZM1 5h13v1H1ZM1 6h14v1H1ZM1 7h14v1H1ZM1 8h14v1H1ZM1 9h14v1H1ZM1 10h14v1H1ZM2 11h12v1H2ZM3 12h11v1H3ZM4 13h9v1H4ZM5 14h6v1H5Z"/><path class="extra" fill="#2554a6" opacity="0" d=""/></g>
+<polygon points="4.5 1.5 2.5 3.5 2.5 4.5 1.5 5.5 1.5 10.5 5.5 14.5 10.5 14.5 11.5 13.5 12.5 13.5 13.5 12.5 13.5 11.5 14.5 10.5 14.5 6.5 13.5 5.5 13.5 4.5 10.5 1.5" fill="none" stroke="#9e174d" stroke-width="0.16" stroke-linejoin="round"/><polygon points="4.5 1.5 2.5 3.5 2.5 4.5 1.5 5.5 1.5 10.5 5.5 14.5 10.5 14.5 11.5 13.5 12.5 13.5 13.5 12.5 13.5 11.5 14.5 10.5 14.5 6.5 13.5 5.5 13.5 4.5 10.5 1.5" fill="none" stroke="#ff98be" stroke-width="0.08421052631578947" stroke-linejoin="round"/></svg></div><div class="coin" id="coin32" data-count="642" data-area="602.0" data-full="642" hidden>
+<svg viewBox="0 0 32 32" role="img" aria-label="Coin mask on a 32 by 32 grid. Lime pixels pass the brightness test. Pink traces the outer contour."><g shape-rendering="crispEdges"><path fill="#d1fa7d" d="M13 1h4v1H13ZM10 2h11v1H10ZM8 3h15v1H8ZM7 4h17v1H7ZM6 5h19v1H6ZM5 6h21v1H5ZM4 7h23v1H4ZM3 8h25v1H3ZM3 9h25v1H3ZM2 10h27v1H2ZM2 11h27v1H2ZM2 12h27v1H2ZM2 13h28v1H2ZM2 14h28v1H2ZM2 15h28v1H2ZM2 16h28v1H2ZM2 17h28v1H2ZM2 18h28v1H2ZM2 19h28v1H2ZM3 20h26v1H3ZM3 21h26v1H3ZM4 22h25v1H4ZM4 23h24v1H4ZM5 24h23v1H5ZM6 25h21v1H6ZM7 26h19v1H7ZM8 27h17v1H8ZM10 28h14v1H10ZM12 29h10v1H12Z"/><path class="extra" fill="#2554a6" opacity="0" d=""/></g>
+<polygon points="13.5 1.5 12.5 2.5 10.5 2.5 9.5 3.5 8.5 3.5 3.5 8.5 3.5 9.5 2.5 10.5 2.5 19.5 3.5 20.5 3.5 21.5 4.5 22.5 4.5 23.5 8.5 27.5 9.5 27.5 10.5 28.5 11.5 28.5 12.5 29.5 21.5 29.5 22.5 28.5 23.5 28.5 27.5 24.5 27.5 23.5 28.5 22.5 28.5 20.5 29.5 19.5 29.5 13.5 28.5 12.5 28.5 10.5 27.5 9.5 27.5 8.5 22.5 3.5 21.5 3.5 20.5 2.5 17.5 2.5 16.5 1.5" fill="none" stroke="#9e174d" stroke-width="0.32" stroke-linejoin="round"/><polygon points="13.5 1.5 12.5 2.5 10.5 2.5 9.5 3.5 8.5 3.5 3.5 8.5 3.5 9.5 2.5 10.5 2.5 19.5 3.5 20.5 3.5 21.5 4.5 22.5 4.5 23.5 8.5 27.5 9.5 27.5 10.5 28.5 11.5 28.5 12.5 29.5 21.5 29.5 22.5 28.5 23.5 28.5 27.5 24.5 27.5 23.5 28.5 22.5 28.5 20.5 29.5 19.5 29.5 13.5 28.5 12.5 28.5 10.5 27.5 9.5 27.5 8.5 22.5 3.5 21.5 3.5 20.5 2.5 17.5 2.5 16.5 1.5" fill="none" stroke="#ff98be" stroke-width="0.16842105263157894" stroke-linejoin="round"/></svg></div><div class="coin" id="coin64" data-count="2468" data-area="2499.5" data-full="2581" hidden>
+<svg viewBox="0 0 64 64" role="img" aria-label="Coin mask on a 64 by 64 grid. Lime pixels pass the brightness test. Pink traces the outer contour."><g shape-rendering="crispEdges"><path fill="#d1fa7d" d="M25 3h11v1H25ZM21 4h19v1H21ZM19 5h6v1H19ZM28 5h4v1H28ZM37 5h5v1H37ZM17 6h4v1H17ZM23 6h15v1H23ZM40 6h4v1H40ZM15 7h4v1H15ZM20 7h21v1H20ZM43 7h3v1H43ZM14 8h29v1H14ZM44 8h3v1H44ZM13 9h32v1H13ZM46 9h3v1H46ZM12 10h30v1H12ZM43 10h3v1H43ZM47 10h3v1H47ZM11 11h29v1H11ZM41 11h3v1H41ZM45 11h2v1H45ZM48 11h3v1H48ZM10 12h36v1H10ZM47 12h2v1H47ZM50 12h2v1H50ZM9 13h31v1H9ZM41 13h5v1H41ZM47 13h6v1H47ZM8 14h32v1H8ZM41 14h3v1H41ZM45 14h3v1H45ZM49 14h4v1H49ZM8 15h32v1H8ZM41 15h1v1H41ZM43 15h8v1H43ZM52 15h2v1H52ZM7 16h45v1H7ZM53 16h2v1H53ZM7 17h20v1H7ZM28 17h25v1H28ZM54 17h1v1H54ZM6 18h21v1H6ZM28 18h14v1H28ZM43 18h1v1H43ZM45 18h4v1H45ZM50 18h6v1H50ZM6 19h21v1H6ZM28 19h14v1H28ZM43 19h1v1H43ZM45 19h2v1H45ZM48 19h8v1H48ZM5 20h52v1H5ZM5 21h38v1H5ZM44 21h7v1H44ZM52 21h5v1H52ZM5 22h36v1H5ZM42 22h4v1H42ZM47 22h11v1H47ZM4 23h22v1H4ZM27 23h31v1H27ZM4 24h22v1H4ZM27 24h13v1H27ZM41 24h2v1H41ZM44 24h5v1H44ZM50 24h2v1H50ZM53 24h5v1H53ZM4 25h22v1H4ZM27 25h32v1H27ZM4 26h22v1H4ZM27 26h32v1H27ZM4 27h31v1H4ZM36 27h12v1H36ZM49 27h4v1H49ZM54 27h6v1H54ZM4 28h1v1H4ZM6 28h47v1H6ZM54 28h6v1H54ZM4 29h1v1H4ZM6 29h26v1H6ZM33 29h27v1H33ZM3 30h2v1H3ZM6 30h19v1H6ZM26 30h34v1H26ZM4 31h1v1H4ZM6 31h19v1H6ZM26 31h28v1H26ZM56 31h4v1H56ZM3 32h2v1H3ZM6 32h19v1H6ZM26 32h22v1H26ZM49 32h1v1H49ZM51 32h2v1H51ZM55 32h5v1H55ZM4 33h1v1H4ZM6 33h28v1H6ZM35 33h25v1H35ZM4 34h56v1H4ZM4 35h38v1H4ZM44 35h16v1H44ZM4 36h20v1H4ZM25 36h15v1H25ZM41 36h4v1H41ZM46 36h6v1H46ZM53 36h7v1H53ZM4 37h2v1H4ZM7 37h17v1H7ZM25 37h17v1H25ZM43 37h3v1H43ZM48 37h12v1H48ZM4 38h2v1H4ZM7 38h17v1H7ZM25 38h18v1H25ZM44 38h6v1H44ZM51 38h9v1H51ZM5 39h19v1H5ZM25 39h19v1H25ZM45 39h3v1H45ZM49 39h1v1H49ZM51 39h9v1H51ZM5 40h2v1H5ZM8 40h51v1H8ZM6 41h1v1H6ZM8 41h23v1H8ZM32 41h14v1H32ZM47 41h3v1H47ZM51 41h8v1H51ZM6 42h53v1H6ZM7 43h1v1H7ZM9 43h18v1H9ZM29 43h18v1H29ZM48 43h11v1H48ZM7 44h9v1H7ZM18 44h1v1H18ZM21 44h26v1H21ZM48 44h10v1H48ZM8 45h41v1H8ZM50 45h8v1H50ZM8 46h49v1H8ZM9 47h46v1H9ZM56 47h1v1H56ZM10 48h46v1H10ZM11 49h45v1H11ZM11 50h44v1H11ZM12 51h42v1H12ZM13 52h40v1H13ZM15 53h29v1H15ZM45 53h1v1H45ZM47 53h6v1H47ZM16 54h36v1H16ZM17 55h33v1H17ZM19 56h30v1H19ZM21 57h27v1H21ZM22 58h24v1H22ZM25 59h18v1H25ZM27 60h13v1H27Z"/><path class="extra" fill="#2554a6" opacity="0" d="M25 5h3v1H25ZM32 5h5v1H32ZM21 6h2v1H21ZM38 6h2v1H38ZM19 7h1v1H19ZM41 7h2v1H41ZM43 8h1v1H43ZM45 9h1v1H45ZM42 10h1v1H42ZM46 10h1v1H46ZM40 11h1v1H40ZM44 11h1v1H44ZM47 11h1v1H47ZM46 12h1v1H46ZM49 12h1v1H49ZM40 13h1v1H40ZM46 13h1v1H46ZM40 14h1v1H40ZM44 14h1v1H44ZM48 14h1v1H48ZM40 15h1v1H40ZM42 15h1v1H42ZM51 15h1v1H51ZM52 16h1v1H52ZM27 17h1v1H27ZM53 17h1v1H53ZM27 18h1v1H27ZM42 18h1v1H42ZM44 18h1v1H44ZM49 18h1v1H49ZM27 19h1v1H27ZM42 19h1v1H42ZM44 19h1v1H44ZM47 19h1v1H47ZM43 21h1v1H43ZM51 21h1v1H51ZM41 22h1v1H41ZM46 22h1v1H46ZM26 23h1v1H26ZM26 24h1v1H26ZM40 24h1v1H40ZM43 24h1v1H43ZM49 24h1v1H49ZM52 24h1v1H52ZM26 25h1v1H26ZM26 26h1v1H26ZM35 27h1v1H35ZM48 27h1v1H48ZM53 27h1v1H53ZM5 28h1v1H5ZM53 28h1v1H53ZM5 29h1v1H5ZM32 29h1v1H32ZM5 30h1v1H5ZM25 30h1v1H25ZM5 31h1v1H5ZM25 31h1v1H25ZM54 31h2v1H54ZM5 32h1v1H5ZM25 32h1v1H25ZM48 32h1v1H48ZM50 32h1v1H50ZM53 32h2v1H53ZM5 33h1v1H5ZM34 33h1v1H34ZM42 35h2v1H42ZM24 36h1v1H24ZM40 36h1v1H40ZM45 36h1v1H45ZM52 36h1v1H52ZM6 37h1v1H6ZM24 37h1v1H24ZM42 37h1v1H42ZM46 37h2v1H46ZM6 38h1v1H6ZM24 38h1v1H24ZM43 38h1v1H43ZM50 38h1v1H50ZM24 39h1v1H24ZM44 39h1v1H44ZM48 39h1v1H48ZM50 39h1v1H50ZM7 40h1v1H7ZM7 41h1v1H7ZM31 41h1v1H31ZM46 41h1v1H46ZM50 41h1v1H50ZM8 43h1v1H8ZM27 43h2v1H27ZM47 43h1v1H47ZM16 44h2v1H16ZM19 44h2v1H19ZM47 44h1v1H47ZM49 45h1v1H49ZM55 47h1v1H55ZM44 53h1v1H44ZM46 53h1v1H46Z"/></g>
+<polygon points="25.5 3.5 24.5 4.5 21.5 4.5 20.5 5.5 19.5 5.5 18.5 6.5 17.5 6.5 16.5 7.5 15.5 7.5 8.5 14.5 8.5 15.5 7.5 16.5 7.5 17.5 6.5 18.5 6.5 19.5 5.5 20.5 5.5 22.5 4.5 23.5 4.5 29.5 3.5 30.5 4.5 31.5 3.5 32.5 4.5 33.5 4.5 38.5 5.5 39.5 5.5 40.5 6.5 41.5 6.5 42.5 7.5 43.5 7.5 44.5 8.5 45.5 8.5 46.5 11.5 49.5 11.5 50.5 13.5 52.5 14.5 52.5 17.5 55.5 18.5 55.5 19.5 56.5 20.5 56.5 22.5 58.5 24.5 58.5 25.5 59.5 26.5 59.5 27.5 60.5 39.5 60.5 40.5 59.5 42.5 59.5 43.5 58.5 45.5 58.5 46.5 57.5 47.5 57.5 50.5 54.5 51.5 54.5 52.5 53.5 52.5 52.5 55.5 49.5 55.5 48.5 56.5 47.5 56.5 46.5 57.5 45.5 57.5 44.5 58.5 43.5 58.5 40.5 59.5 39.5 59.5 27.5 58.5 26.5 58.5 25.5 57.5 24.5 57.5 22.5 56.5 21.5 56.5 20.5 55.5 19.5 55.5 18.5 54.5 17.5 54.5 16.5 52.5 14.5 52.5 13.5 48.5 9.5 47.5 9.5 45.5 7.5 44.5 7.5 43.5 6.5 42.5 6.5 41.5 5.5 40.5 5.5 39.5 4.5 36.5 4.5 35.5 3.5" fill="none" stroke="#9e174d" stroke-width="0.64" stroke-linejoin="round"/><polygon points="25.5 3.5 24.5 4.5 21.5 4.5 20.5 5.5 19.5 5.5 18.5 6.5 17.5 6.5 16.5 7.5 15.5 7.5 8.5 14.5 8.5 15.5 7.5 16.5 7.5 17.5 6.5 18.5 6.5 19.5 5.5 20.5 5.5 22.5 4.5 23.5 4.5 29.5 3.5 30.5 4.5 31.5 3.5 32.5 4.5 33.5 4.5 38.5 5.5 39.5 5.5 40.5 6.5 41.5 6.5 42.5 7.5 43.5 7.5 44.5 8.5 45.5 8.5 46.5 11.5 49.5 11.5 50.5 13.5 52.5 14.5 52.5 17.5 55.5 18.5 55.5 19.5 56.5 20.5 56.5 22.5 58.5 24.5 58.5 25.5 59.5 26.5 59.5 27.5 60.5 39.5 60.5 40.5 59.5 42.5 59.5 43.5 58.5 45.5 58.5 46.5 57.5 47.5 57.5 50.5 54.5 51.5 54.5 52.5 53.5 52.5 52.5 55.5 49.5 55.5 48.5 56.5 47.5 56.5 46.5 57.5 45.5 57.5 44.5 58.5 43.5 58.5 40.5 59.5 39.5 59.5 27.5 58.5 26.5 58.5 25.5 57.5 24.5 57.5 22.5 56.5 21.5 56.5 20.5 55.5 19.5 55.5 18.5 54.5 17.5 54.5 16.5 52.5 14.5 52.5 13.5 48.5 9.5 47.5 9.5 45.5 7.5 44.5 7.5 43.5 6.5 42.5 6.5 41.5 5.5 40.5 5.5 39.5 4.5 36.5 4.5 35.5 3.5" fill="none" stroke="#ff98be" stroke-width="0.3368421052631579" stroke-linejoin="round"/></svg></div><div class="coin" id="coin128" data-count="9472" data-area="10166.5" data-full="10330" hidden>
+<svg viewBox="0 0 128 128" role="img" aria-label="Coin mask on a 128 by 128 grid. Lime pixels pass the brightness test. Pink traces the outer contour."><g shape-rendering="crispEdges"><path fill="#d1fa7d" d="M54 6h15v1H54ZM48 7h26v1H48ZM45 8h33v1H45ZM41 9h16v1H41ZM63 9h18v1H63ZM39 10h11v1H39ZM72 10h11v1H72ZM37 11h9v1H37ZM52 11h17v1H52ZM77 11h8v1H77ZM35 12h8v1H35ZM47 12h26v1H47ZM80 12h7v1H80ZM33 13h8v1H33ZM44 13h33v1H44ZM82 13h7v1H82ZM32 14h7v1H32ZM42 14h38v1H42ZM84 14h7v1H84ZM30 15h7v1H30ZM39 15h43v1H39ZM87 15h5v1H87ZM29 16h7v1H29ZM38 16h47v1H38ZM88 16h6v1H88ZM27 17h7v1H27ZM36 17h44v1H36ZM81 17h5v1H81ZM90 17h5v1H90ZM26 18h7v1H26ZM35 18h44v1H35ZM81 18h7v1H81ZM91 18h5v1H91ZM25 19h7v1H25ZM33 19h47v1H33ZM81 19h3v1H81ZM85 19h5v1H85ZM93 19h5v1H93ZM24 20h6v1H24ZM31 20h53v1H31ZM85 20h6v1H85ZM94 20h5v1H94ZM23 21h6v1H23ZM30 21h54v1H30ZM85 21h3v1H85ZM89 21h4v1H89ZM95 21h5v1H95ZM22 22h66v1H22ZM89 22h5v1H89ZM96 22h5v1H96ZM21 23h59v1H21ZM82 23h6v1H82ZM89 23h6v1H89ZM97 23h5v1H97ZM20 24h72v1H20ZM93 24h3v1H93ZM99 24h4v1H99ZM19 25h66v1H19ZM86 25h6v1H86ZM94 25h3v1H94ZM100 25h4v1H100ZM18 26h62v1H18ZM81 26h3v1H81ZM86 26h7v1H86ZM94 26h4v1H94ZM100 26h5v1H100ZM18 27h62v1H18ZM81 27h11v1H81ZM93 27h7v1H93ZM101 27h4v1H101ZM17 28h63v1H17ZM82 28h7v1H82ZM90 28h7v1H90ZM98 28h2v1H98ZM102 28h4v1H102ZM16 29h65v1H16ZM82 29h2v1H82ZM86 29h3v1H86ZM90 29h1v1H90ZM92 29h5v1H92ZM98 29h3v1H98ZM103 29h4v1H103ZM16 30h65v1H16ZM82 30h2v1H82ZM86 30h5v1H86ZM92 30h5v1H92ZM98 30h4v1H98ZM104 30h4v1H104ZM15 31h40v1H15ZM56 31h25v1H56ZM82 31h12v1H82ZM95 31h2v1H95ZM98 31h5v1H98ZM105 31h3v1H105ZM14 32h37v1H14ZM53 32h2v1H53ZM56 32h25v1H56ZM82 32h5v1H82ZM88 32h3v1H88ZM92 32h1v1H92ZM95 32h2v1H95ZM98 32h6v1H98ZM105 32h4v1H105ZM14 33h35v1H14ZM51 33h4v1H51ZM56 33h25v1H56ZM82 33h5v1H82ZM88 33h14v1H88ZM103 33h2v1H103ZM106 33h4v1H106ZM13 34h34v1H13ZM48 34h7v1H48ZM56 34h25v1H56ZM82 34h4v1H82ZM87 34h8v1H87ZM96 34h5v1H96ZM103 34h2v1H103ZM107 34h3v1H107ZM13 35h31v1H13ZM46 35h9v1H46ZM56 35h25v1H56ZM82 35h3v1H82ZM87 35h2v1H87ZM92 35h10v1H92ZM103 35h3v1H103ZM108 35h3v1H108ZM12 36h42v1H12ZM56 36h25v1H56ZM82 36h3v1H82ZM87 36h2v1H87ZM93 36h5v1H93ZM100 36h2v1H100ZM103 36h4v1H103ZM108 36h4v1H108ZM12 37h24v1H12ZM43 37h11v1H43ZM56 37h25v1H56ZM82 37h2v1H82ZM86 37h2v1H86ZM90 37h3v1H90ZM94 37h1v1H94ZM97 37h2v1H97ZM100 37h2v1H100ZM103 37h5v1H103ZM109 37h3v1H109ZM12 38h30v1H12ZM44 38h10v1H44ZM55 38h26v1H55ZM82 38h2v1H82ZM86 38h3v1H86ZM90 38h3v1H90ZM96 38h17v1H96ZM11 39h43v1H11ZM55 39h33v1H55ZM90 39h4v1H90ZM96 39h17v1H96ZM11 40h43v1H11ZM55 40h26v1H55ZM82 40h2v1H82ZM85 40h3v1H85ZM89 40h9v1H89ZM100 40h14v1H100ZM10 41h44v1H10ZM55 41h29v1H55ZM85 41h2v1H85ZM89 41h3v1H89ZM93 41h21v1H93ZM10 42h44v1H10ZM55 42h32v1H55ZM88 42h2v1H88ZM91 42h11v1H91ZM104 42h11v1H104ZM10 43h43v1H10ZM55 43h28v1H55ZM84 43h2v1H84ZM88 43h2v1H88ZM91 43h3v1H91ZM95 43h1v1H95ZM98 43h5v1H98ZM104 43h11v1H104ZM9 44h44v1H9ZM55 44h27v1H55ZM84 44h2v1H84ZM88 44h5v1H88ZM95 44h1v1H95ZM98 44h17v1H98ZM9 45h44v1H9ZM54 45h37v1H54ZM94 45h5v1H94ZM101 45h2v1H101ZM104 45h12v1H104ZM9 46h44v1H9ZM54 46h24v1H54ZM79 46h3v1H79ZM83 46h9v1H83ZM93 46h6v1H93ZM100 46h3v1H100ZM105 46h11v1H105ZM9 47h44v1H9ZM54 47h27v1H54ZM83 47h5v1H83ZM90 47h8v1H90ZM100 47h4v1H100ZM105 47h11v1H105ZM8 48h45v1H8ZM54 48h27v1H54ZM83 48h4v1H83ZM89 48h5v1H89ZM95 48h4v1H95ZM101 48h3v1H101ZM105 48h12v1H105ZM8 49h44v1H8ZM54 49h13v1H54ZM68 49h2v1H68ZM71 49h9v1H71ZM81 49h6v1H81ZM88 49h11v1H88ZM101 49h4v1H101ZM106 49h11v1H106ZM8 50h44v1H8ZM54 50h25v1H54ZM81 50h2v1H81ZM84 50h3v1H84ZM88 50h17v1H88ZM106 50h12v1H106ZM8 51h44v1H8ZM54 51h17v1H54ZM72 51h12v1H72ZM85 51h2v1H85ZM88 51h1v1H88ZM91 51h7v1H91ZM99 51h6v1H99ZM106 51h12v1H106ZM8 52h44v1H8ZM53 52h17v1H53ZM72 52h12v1H72ZM85 52h2v1H85ZM88 52h1v1H88ZM90 52h8v1H90ZM100 52h5v1H100ZM107 52h12v1H107ZM8 53h3v1H8ZM12 53h40v1H12ZM53 53h29v1H53ZM83 53h3v1H83ZM87 53h10v1H87ZM98 53h8v1H98ZM107 53h12v1H107ZM7 54h4v1H7ZM12 54h40v1H12ZM53 54h16v1H53ZM72 54h9v1H72ZM83 54h2v1H83ZM87 54h9v1H87ZM99 54h7v1H99ZM107 54h12v1H107ZM7 55h4v1H7ZM12 55h40v1H12ZM53 55h17v1H53ZM72 55h9v1H72ZM82 55h2v1H82ZM85 55h11v1H85ZM97 55h9v1H97ZM108 55h11v1H108ZM7 56h4v1H7ZM12 56h39v1H12ZM53 56h14v1H53ZM68 56h15v1H68ZM84 56h12v1H84ZM97 56h10v1H97ZM108 56h12v1H108ZM7 57h4v1H7ZM12 57h39v1H12ZM53 57h14v1H53ZM68 57h5v1H68ZM74 57h22v1H74ZM97 57h10v1H97ZM108 57h12v1H108ZM7 58h4v1H7ZM12 58h39v1H12ZM52 58h12v1H52ZM65 58h7v1H65ZM74 58h33v1H74ZM108 58h12v1H108ZM7 59h4v1H7ZM12 59h39v1H12ZM52 59h11v1H52ZM66 59h27v1H66ZM94 59h13v1H94ZM109 59h11v1H109ZM7 60h3v1H7ZM12 60h39v1H12ZM52 60h17v1H52ZM70 60h13v1H70ZM85 60h3v1H85ZM89 60h4v1H89ZM94 60h13v1H94ZM109 60h11v1H109ZM7 61h3v1H7ZM12 61h39v1H12ZM52 61h20v1H52ZM74 61h16v1H74ZM91 61h30v1H91ZM7 62h3v1H7ZM12 62h38v1H12ZM52 62h19v1H52ZM72 62h37v1H72ZM111 62h9v1H111ZM7 63h3v1H7ZM12 63h38v1H12ZM52 63h28v1H52ZM81 63h8v1H81ZM90 63h7v1H90ZM99 63h7v1H99ZM109 63h1v1H109ZM112 63h9v1H112ZM7 64h4v1H7ZM12 64h38v1H12ZM51 64h24v1H51ZM77 64h1v1H77ZM81 64h4v1H81ZM86 64h2v1H86ZM89 64h7v1H89ZM98 64h2v1H98ZM101 64h5v1H101ZM109 64h11v1H109ZM7 65h4v1H7ZM12 65h38v1H12ZM51 65h24v1H51ZM77 65h4v1H77ZM83 65h2v1H83ZM86 65h5v1H86ZM92 65h4v1H92ZM98 65h2v1H98ZM102 65h6v1H102ZM109 65h5v1H109ZM115 65h6v1H115ZM7 66h4v1H7ZM12 66h38v1H12ZM51 66h17v1H51ZM70 66h5v1H70ZM77 66h4v1H77ZM82 66h3v1H82ZM86 66h7v1H86ZM94 66h2v1H94ZM97 66h3v1H97ZM101 66h13v1H101ZM115 66h6v1H115ZM8 67h3v1H8ZM12 67h38v1H12ZM51 67h18v1H51ZM71 67h4v1H71ZM76 67h3v1H76ZM80 67h25v1H80ZM107 67h7v1H107ZM115 67h3v1H115ZM119 67h2v1H119ZM8 68h3v1H8ZM12 68h37v1H12ZM51 68h27v1H51ZM80 68h25v1H80ZM107 68h7v1H107ZM115 68h6v1H115ZM8 69h3v1H8ZM12 69h37v1H12ZM51 69h25v1H51ZM79 69h6v1H79ZM86 69h1v1H86ZM88 69h2v1H88ZM92 69h4v1H92ZM97 69h8v1H97ZM107 69h7v1H107ZM115 69h6v1H115ZM8 70h3v1H8ZM13 70h36v1H13ZM51 70h24v1H51ZM76 70h3v1H76ZM80 70h5v1H80ZM89 70h7v1H89ZM97 70h9v1H97ZM107 70h13v1H107ZM8 71h3v1H8ZM13 71h36v1H13ZM50 71h25v1H50ZM76 71h9v1H76ZM87 71h1v1H87ZM89 71h7v1H89ZM97 71h24v1H97ZM8 72h4v1H8ZM13 72h36v1H13ZM50 72h25v1H50ZM76 72h5v1H76ZM82 72h3v1H82ZM87 72h3v1H87ZM91 72h5v1H91ZM97 72h2v1H97ZM100 72h4v1H100ZM106 72h12v1H106ZM119 72h1v1H119ZM8 73h4v1H8ZM13 73h36v1H13ZM50 73h30v1H50ZM85 73h5v1H85ZM93 73h6v1H93ZM101 73h3v1H101ZM111 73h7v1H111ZM119 73h1v1H119ZM8 74h4v1H8ZM13 74h35v1H13ZM50 74h33v1H50ZM85 74h6v1H85ZM94 74h1v1H94ZM97 74h10v1H97ZM110 74h10v1H110ZM8 75h4v1H8ZM14 75h34v1H14ZM50 75h14v1H50ZM65 75h6v1H65ZM73 75h2v1H73ZM80 75h5v1H80ZM86 75h2v1H86ZM89 75h4v1H89ZM96 75h24v1H96ZM9 76h4v1H9ZM14 76h34v1H14ZM50 76h13v1H50ZM64 76h2v1H64ZM67 76h2v1H67ZM71 76h4v1H71ZM77 76h8v1H77ZM88 76h15v1H88ZM105 76h12v1H105ZM118 76h2v1H118ZM9 77h4v1H9ZM14 77h26v1H14ZM41 77h7v1H41ZM49 77h13v1H49ZM63 77h20v1H63ZM84 77h2v1H84ZM88 77h11v1H88ZM102 77h2v1H102ZM105 77h12v1H105ZM118 77h1v1H118ZM10 78h3v1H10ZM14 78h26v1H14ZM41 78h7v1H41ZM49 78h39v1H49ZM90 78h9v1H90ZM102 78h17v1H102ZM10 79h4v1H10ZM15 79h33v1H15ZM49 79h15v1H49ZM65 79h8v1H65ZM74 79h15v1H74ZM92 79h4v1H92ZM98 79h2v1H98ZM101 79h18v1H101ZM10 80h4v1H10ZM15 80h24v1H15ZM40 80h8v1H40ZM49 80h11v1H49ZM61 80h10v1H61ZM72 80h11v1H72ZM85 80h6v1H85ZM92 80h2v1H92ZM95 80h2v1H95ZM98 80h1v1H98ZM101 80h6v1H101ZM108 80h8v1H108ZM117 80h2v1H117ZM11 81h3v1H11ZM15 81h24v1H15ZM40 81h31v1H40ZM72 81h32v1H72ZM105 81h13v1H105ZM11 82h4v1H11ZM16 82h22v1H16ZM39 82h22v1H39ZM63 82h29v1H63ZM94 82h7v1H94ZM102 82h14v1H102ZM117 82h1v1H117ZM11 83h4v1H11ZM16 83h21v1H16ZM39 83h22v1H39ZM64 83h5v1H64ZM70 83h22v1H70ZM93 83h7v1H93ZM102 83h14v1H102ZM117 83h1v1H117ZM12 84h3v1H12ZM17 84h19v1H17ZM38 84h12v1H38ZM51 84h12v1H51ZM65 84h2v1H65ZM68 84h23v1H68ZM92 84h8v1H92ZM101 84h14v1H101ZM116 84h2v1H116ZM12 85h4v1H12ZM17 85h17v1H17ZM36 85h52v1H36ZM90 85h1v1H90ZM92 85h12v1H92ZM105 85h1v1H105ZM108 85h7v1H108ZM116 85h2v1H116ZM13 86h3v1H13ZM18 86h39v1H18ZM59 86h35v1H59ZM95 86h11v1H95ZM108 86h7v1H108ZM116 86h1v1H116ZM14 87h3v1H14ZM18 87h10v1H18ZM33 87h2v1H33ZM58 87h28v1H58ZM87 87h7v1H87ZM95 87h3v1H95ZM100 87h14v1H100ZM115 87h2v1H115ZM14 88h3v1H14ZM19 88h8v1H19ZM49 88h37v1H49ZM87 88h7v1H87ZM95 88h4v1H95ZM100 88h14v1H100ZM115 88h2v1H115ZM15 89h3v1H15ZM19 89h75v1H19ZM95 89h12v1H95ZM108 89h5v1H108ZM114 89h2v1H114ZM15 90h3v1H15ZM19 90h80v1H19ZM100 90h7v1H100ZM108 90h5v1H108ZM114 90h1v1H114ZM16 91h3v1H16ZM20 91h71v1H20ZM92 91h7v1H92ZM100 91h3v1H100ZM104 91h3v1H104ZM108 91h4v1H108ZM113 91h2v1H113ZM16 92h4v1H16ZM21 92h66v1H21ZM88 92h3v1H88ZM92 92h20v1H92ZM113 92h2v1H113ZM17 93h70v1H17ZM88 93h3v1H88ZM92 93h3v1H92ZM96 93h15v1H96ZM113 93h1v1H113ZM17 94h70v1H17ZM88 94h3v1H88ZM92 94h3v1H92ZM96 94h7v1H96ZM104 94h7v1H104ZM112 94h2v1H112ZM19 95h68v1H19ZM88 95h15v1H88ZM104 95h6v1H104ZM111 95h2v1H111ZM19 96h68v1H19ZM88 96h11v1H88ZM101 96h2v1H101ZM104 96h6v1H104ZM111 96h2v1H111ZM20 97h67v1H20ZM88 97h3v1H88ZM92 97h11v1H92ZM104 97h5v1H104ZM110 97h2v1H110ZM21 98h66v1H21ZM88 98h3v1H88ZM92 98h16v1H92ZM109 98h2v1H109ZM21 99h75v1H21ZM97 99h3v1H97ZM101 99h7v1H101ZM109 99h2v1H109ZM22 100h65v1H22ZM88 100h8v1H88ZM97 100h3v1H97ZM101 100h6v1H101ZM108 100h2v1H108ZM23 101h77v1H23ZM101 101h5v1H101ZM107 101h2v1H107ZM24 102h65v1H24ZM90 102h6v1H90ZM97 102h9v1H97ZM107 102h2v1H107ZM24 103h68v1H24ZM93 103h3v1H93ZM97 103h8v1H97ZM106 103h2v1H106ZM25 104h71v1H25ZM97 104h7v1H97ZM105 104h2v1H105ZM27 105h69v1H27ZM97 105h6v1H97ZM104 105h2v1H104ZM29 106h59v1H29ZM90 106h2v1H90ZM93 106h9v1H93ZM103 106h2v1H103ZM30 107h62v1H30ZM93 107h8v1H93ZM102 107h2v1H102ZM30 108h58v1H30ZM89 108h3v1H89ZM93 108h7v1H93ZM101 108h2v1H101ZM32 109h56v1H32ZM89 109h10v1H89ZM100 109h2v1H100ZM33 110h55v1H33ZM89 110h9v1H89ZM99 110h2v1H99ZM35 111h61v1H35ZM97 111h3v1H97ZM36 112h59v1H36ZM96 112h3v1H96ZM38 113h55v1H38ZM95 113h2v1H95ZM40 114h51v1H40ZM93 114h3v1H93ZM42 115h52v1H42ZM43 116h49v1H43ZM46 117h38v1H46ZM85 117h5v1H85ZM48 118h40v1H48ZM51 119h26v1H51ZM78 119h7v1H78ZM53 120h7v1H53ZM63 120h19v1H63ZM56 121h22v1H56ZM64 122h1v1H64ZM68 122h1v1H68Z"/><path class="extra" fill="#2554a6" opacity="0" d="M57 9h6v1H57ZM50 10h22v1H50ZM46 11h6v1H46ZM69 11h8v1H69ZM43 12h4v1H43ZM73 12h7v1H73ZM41 13h3v1H41ZM77 13h5v1H77ZM39 14h3v1H39ZM80 14h4v1H80ZM37 15h2v1H37ZM82 15h5v1H82ZM36 16h2v1H36ZM85 16h3v1H85ZM34 17h2v1H34ZM80 17h1v1H80ZM86 17h4v1H86ZM33 18h2v1H33ZM79 18h2v1H79ZM88 18h3v1H88ZM32 19h1v1H32ZM80 19h1v1H80ZM84 19h1v1H84ZM90 19h3v1H90ZM30 20h1v1H30ZM84 20h1v1H84ZM91 20h3v1H91ZM29 21h1v1H29ZM84 21h1v1H84ZM88 21h1v1H88ZM93 21h2v1H93ZM88 22h1v1H88ZM94 22h2v1H94ZM80 23h2v1H80ZM88 23h1v1H88ZM95 23h2v1H95ZM92 24h1v1H92ZM96 24h3v1H96ZM85 25h1v1H85ZM92 25h2v1H92ZM97 25h3v1H97ZM80 26h1v1H80ZM84 26h2v1H84ZM93 26h1v1H93ZM98 26h2v1H98ZM80 27h1v1H80ZM92 27h1v1H92ZM100 27h1v1H100ZM80 28h2v1H80ZM89 28h1v1H89ZM97 28h1v1H97ZM100 28h2v1H100ZM81 29h1v1H81ZM84 29h2v1H84ZM89 29h1v1H89ZM91 29h1v1H91ZM97 29h1v1H97ZM101 29h2v1H101ZM81 30h1v1H81ZM84 30h2v1H84ZM91 30h1v1H91ZM97 30h1v1H97ZM102 30h2v1H102ZM55 31h1v1H55ZM81 31h1v1H81ZM94 31h1v1H94ZM97 31h1v1H97ZM103 31h2v1H103ZM51 32h2v1H51ZM55 32h1v1H55ZM81 32h1v1H81ZM87 32h1v1H87ZM91 32h1v1H91ZM93 32h2v1H93ZM97 32h1v1H97ZM104 32h1v1H104ZM49 33h2v1H49ZM55 33h1v1H55ZM81 33h1v1H81ZM87 33h1v1H87ZM102 33h1v1H102ZM105 33h1v1H105ZM47 34h1v1H47ZM55 34h1v1H55ZM81 34h1v1H81ZM86 34h1v1H86ZM95 34h1v1H95ZM101 34h2v1H101ZM105 34h2v1H105ZM44 35h2v1H44ZM55 35h1v1H55ZM81 35h1v1H81ZM85 35h2v1H85ZM89 35h3v1H89ZM102 35h1v1H102ZM106 35h2v1H106ZM54 36h2v1H54ZM81 36h1v1H81ZM85 36h2v1H85ZM89 36h4v1H89ZM98 36h2v1H98ZM102 36h1v1H102ZM107 36h1v1H107ZM36 37h7v1H36ZM54 37h2v1H54ZM81 37h1v1H81ZM84 37h2v1H84ZM88 37h2v1H88ZM93 37h1v1H93ZM95 37h2v1H95ZM99 37h1v1H99ZM102 37h1v1H102ZM108 37h1v1H108ZM42 38h2v1H42ZM54 38h1v1H54ZM81 38h1v1H81ZM84 38h2v1H84ZM89 38h1v1H89ZM93 38h3v1H93ZM54 39h1v1H54ZM88 39h2v1H88ZM94 39h2v1H94ZM54 40h1v1H54ZM81 40h1v1H81ZM84 40h1v1H84ZM88 40h1v1H88ZM98 40h2v1H98ZM54 41h1v1H54ZM84 41h1v1H84ZM87 41h2v1H87ZM92 41h1v1H92ZM54 42h1v1H54ZM87 42h1v1H87ZM90 42h1v1H90ZM102 42h2v1H102ZM53 43h2v1H53ZM83 43h1v1H83ZM86 43h2v1H86ZM90 43h1v1H90ZM94 43h1v1H94ZM96 43h2v1H96ZM103 43h1v1H103ZM53 44h2v1H53ZM82 44h2v1H82ZM86 44h2v1H86ZM93 44h2v1H93ZM96 44h2v1H96ZM53 45h1v1H53ZM91 45h3v1H91ZM99 45h2v1H99ZM103 45h1v1H103ZM53 46h1v1H53ZM78 46h1v1H78ZM82 46h1v1H82ZM92 46h1v1H92ZM99 46h1v1H99ZM103 46h2v1H103ZM53 47h1v1H53ZM81 47h2v1H81ZM88 47h2v1H88ZM98 47h2v1H98ZM104 47h1v1H104ZM53 48h1v1H53ZM81 48h2v1H81ZM87 48h2v1H87ZM94 48h1v1H94ZM99 48h2v1H99ZM104 48h1v1H104ZM52 49h2v1H52ZM67 49h1v1H67ZM70 49h1v1H70ZM80 49h1v1H80ZM87 49h1v1H87ZM99 49h2v1H99ZM105 49h1v1H105ZM52 50h2v1H52ZM79 50h2v1H79ZM83 50h1v1H83ZM87 50h1v1H87ZM105 50h1v1H105ZM52 51h2v1H52ZM71 51h1v1H71ZM84 51h1v1H84ZM87 51h1v1H87ZM89 51h2v1H89ZM98 51h1v1H98ZM105 51h1v1H105ZM52 52h1v1H52ZM70 52h2v1H70ZM84 52h1v1H84ZM87 52h1v1H87ZM89 52h1v1H89ZM98 52h2v1H98ZM105 52h2v1H105ZM11 53h1v1H11ZM52 53h1v1H52ZM82 53h1v1H82ZM86 53h1v1H86ZM97 53h1v1H97ZM106 53h1v1H106ZM11 54h1v1H11ZM52 54h1v1H52ZM69 54h3v1H69ZM81 54h2v1H81ZM85 54h2v1H85ZM96 54h3v1H96ZM106 54h1v1H106ZM11 55h1v1H11ZM52 55h1v1H52ZM70 55h2v1H70ZM81 55h1v1H81ZM84 55h1v1H84ZM96 55h1v1H96ZM106 55h2v1H106ZM11 56h1v1H11ZM51 56h2v1H51ZM67 56h1v1H67ZM83 56h1v1H83ZM96 56h1v1H96ZM107 56h1v1H107ZM11 57h1v1H11ZM51 57h2v1H51ZM67 57h1v1H67ZM73 57h1v1H73ZM96 57h1v1H96ZM107 57h1v1H107ZM11 58h1v1H11ZM51 58h1v1H51ZM64 58h1v1H64ZM72 58h2v1H72ZM107 58h1v1H107ZM11 59h1v1H11ZM51 59h1v1H51ZM63 59h3v1H63ZM93 59h1v1H93ZM107 59h2v1H107ZM10 60h2v1H10ZM51 60h1v1H51ZM69 60h1v1H69ZM83 60h2v1H83ZM88 60h1v1H88ZM93 60h1v1H93ZM107 60h2v1H107ZM10 61h2v1H10ZM51 61h1v1H51ZM72 61h2v1H72ZM90 61h1v1H90ZM10 62h2v1H10ZM50 62h2v1H50ZM71 62h1v1H71ZM109 62h2v1H109ZM10 63h2v1H10ZM50 63h2v1H50ZM80 63h1v1H80ZM89 63h1v1H89ZM97 63h2v1H97ZM106 63h3v1H106ZM110 63h2v1H110ZM11 64h1v1H11ZM50 64h1v1H50ZM75 64h2v1H75ZM78 64h3v1H78ZM85 64h1v1H85ZM88 64h1v1H88ZM96 64h2v1H96ZM100 64h1v1H100ZM106 64h3v1H106ZM11 65h1v1H11ZM50 65h1v1H50ZM75 65h2v1H75ZM81 65h2v1H81ZM85 65h1v1H85ZM91 65h1v1H91ZM96 65h2v1H96ZM100 65h2v1H100ZM108 65h1v1H108ZM114 65h1v1H114ZM11 66h1v1H11ZM50 66h1v1H50ZM68 66h2v1H68ZM75 66h2v1H75ZM81 66h1v1H81ZM85 66h1v1H85ZM93 66h1v1H93ZM96 66h1v1H96ZM100 66h1v1H100ZM114 66h1v1H114ZM11 67h1v1H11ZM50 67h1v1H50ZM69 67h2v1H69ZM75 67h1v1H75ZM79 67h1v1H79ZM105 67h2v1H105ZM114 67h1v1H114ZM118 67h1v1H118ZM11 68h1v1H11ZM49 68h2v1H49ZM78 68h2v1H78ZM105 68h2v1H105ZM114 68h1v1H114ZM11 69h1v1H11ZM49 69h2v1H49ZM76 69h3v1H76ZM85 69h1v1H85ZM87 69h1v1H87ZM90 69h2v1H90ZM96 69h1v1H96ZM105 69h2v1H105ZM114 69h1v1H114ZM11 70h2v1H11ZM49 70h2v1H49ZM75 70h1v1H75ZM79 70h1v1H79ZM85 70h4v1H85ZM96 70h1v1H96ZM106 70h1v1H106ZM11 71h2v1H11ZM49 71h1v1H49ZM75 71h1v1H75ZM85 71h2v1H85ZM88 71h1v1H88ZM96 71h1v1H96ZM12 72h1v1H12ZM49 72h1v1H49ZM75 72h1v1H75ZM81 72h1v1H81ZM85 72h2v1H85ZM90 72h1v1H90ZM96 72h1v1H96ZM99 72h1v1H99ZM104 72h2v1H104ZM118 72h1v1H118ZM12 73h1v1H12ZM49 73h1v1H49ZM80 73h5v1H80ZM90 73h3v1H90ZM99 73h2v1H99ZM104 73h7v1H104ZM118 73h1v1H118ZM12 74h1v1H12ZM48 74h2v1H48ZM83 74h2v1H83ZM91 74h3v1H91ZM95 74h2v1H95ZM107 74h3v1H107ZM12 75h2v1H12ZM48 75h2v1H48ZM64 75h1v1H64ZM71 75h2v1H71ZM75 75h5v1H75ZM85 75h1v1H85ZM88 75h1v1H88ZM93 75h3v1H93ZM13 76h1v1H13ZM48 76h2v1H48ZM63 76h1v1H63ZM66 76h1v1H66ZM69 76h2v1H69ZM75 76h2v1H75ZM85 76h3v1H85ZM103 76h2v1H103ZM117 76h1v1H117ZM13 77h1v1H13ZM40 77h1v1H40ZM48 77h1v1H48ZM62 77h1v1H62ZM83 77h1v1H83ZM86 77h2v1H86ZM99 77h3v1H99ZM104 77h1v1H104ZM117 77h1v1H117ZM13 78h1v1H13ZM40 78h1v1H40ZM48 78h1v1H48ZM88 78h2v1H88ZM99 78h3v1H99ZM14 79h1v1H14ZM48 79h1v1H48ZM64 79h1v1H64ZM73 79h1v1H73ZM89 79h3v1H89ZM96 79h2v1H96ZM100 79h1v1H100ZM14 80h1v1H14ZM39 80h1v1H39ZM48 80h1v1H48ZM60 80h1v1H60ZM71 80h1v1H71ZM83 80h2v1H83ZM91 80h1v1H91ZM94 80h1v1H94ZM97 80h1v1H97ZM99 80h2v1H99ZM107 80h1v1H107ZM116 80h1v1H116ZM14 81h1v1H14ZM39 81h1v1H39ZM71 81h1v1H71ZM104 81h1v1H104ZM15 82h1v1H15ZM38 82h1v1H38ZM61 82h2v1H61ZM92 82h2v1H92ZM101 82h1v1H101ZM116 82h1v1H116ZM15 83h1v1H15ZM37 83h2v1H37ZM61 83h3v1H61ZM69 83h1v1H69ZM92 83h1v1H92ZM100 83h2v1H100ZM116 83h1v1H116ZM15 84h2v1H15ZM36 84h2v1H36ZM50 84h1v1H50ZM63 84h2v1H63ZM67 84h1v1H67ZM91 84h1v1H91ZM100 84h1v1H100ZM115 84h1v1H115ZM16 85h1v1H16ZM34 85h2v1H34ZM88 85h2v1H88ZM91 85h1v1H91ZM104 85h1v1H104ZM106 85h2v1H106ZM115 85h1v1H115ZM16 86h2v1H16ZM57 86h2v1H57ZM94 86h1v1H94ZM106 86h2v1H106ZM115 86h1v1H115ZM17 87h1v1H17ZM28 87h5v1H28ZM35 87h23v1H35ZM86 87h1v1H86ZM94 87h1v1H94ZM98 87h2v1H98ZM114 87h1v1H114ZM17 88h2v1H17ZM27 88h22v1H27ZM86 88h1v1H86ZM94 88h1v1H94ZM99 88h1v1H99ZM114 88h1v1H114ZM18 89h1v1H18ZM94 89h1v1H94ZM107 89h1v1H107ZM113 89h1v1H113ZM18 90h1v1H18ZM99 90h1v1H99ZM107 90h1v1H107ZM113 90h1v1H113ZM19 91h1v1H19ZM91 91h1v1H91ZM99 91h1v1H99ZM103 91h1v1H103ZM107 91h1v1H107ZM112 91h1v1H112ZM20 92h1v1H20ZM87 92h1v1H87ZM91 92h1v1H91ZM112 92h1v1H112ZM87 93h1v1H87ZM91 93h1v1H91ZM95 93h1v1H95ZM111 93h2v1H111ZM87 94h1v1H87ZM91 94h1v1H91ZM95 94h1v1H95ZM103 94h1v1H103ZM111 94h1v1H111ZM87 95h1v1H87ZM103 95h1v1H103ZM110 95h1v1H110ZM87 96h1v1H87ZM99 96h2v1H99ZM103 96h1v1H103ZM110 96h1v1H110ZM87 97h1v1H87ZM91 97h1v1H91ZM103 97h1v1H103ZM109 97h1v1H109ZM87 98h1v1H87ZM91 98h1v1H91ZM108 98h1v1H108ZM96 99h1v1H96ZM100 99h1v1H100ZM108 99h1v1H108ZM87 100h1v1H87ZM96 100h1v1H96ZM100 100h1v1H100ZM107 100h1v1H107ZM100 101h1v1H100ZM106 101h1v1H106ZM89 102h1v1H89ZM96 102h1v1H96ZM106 102h1v1H106ZM92 103h1v1H92ZM96 103h1v1H96ZM105 103h1v1H105ZM96 104h1v1H96ZM104 104h1v1H104ZM96 105h1v1H96ZM103 105h1v1H103ZM88 106h2v1H88ZM92 106h1v1H92ZM102 106h1v1H102ZM92 107h1v1H92ZM101 107h1v1H101ZM88 108h1v1H88ZM92 108h1v1H92ZM100 108h1v1H100ZM88 109h1v1H88ZM99 109h1v1H99ZM88 110h1v1H88ZM98 110h1v1H98ZM96 111h1v1H96ZM95 112h1v1H95ZM93 113h2v1H93ZM91 114h2v1H91ZM84 117h1v1H84ZM77 119h1v1H77ZM60 120h3v1H60Z"/></g>
+<polygon points="54.5 6.5 53.5 7.5 48.5 7.5 47.5 8.5 45.5 8.5 44.5 9.5 41.5 9.5 40.5 10.5 39.5 10.5 38.5 11.5 37.5 11.5 36.5 12.5 35.5 12.5 34.5 13.5 33.5 13.5 31.5 15.5 30.5 15.5 28.5 17.5 27.5 17.5 18.5 26.5 18.5 27.5 16.5 29.5 16.5 30.5 14.5 32.5 14.5 33.5 13.5 34.5 13.5 35.5 12.5 36.5 12.5 38.5 11.5 39.5 11.5 40.5 10.5 41.5 10.5 43.5 9.5 44.5 9.5 47.5 8.5 48.5 8.5 53.5 7.5 54.5 7.5 66.5 8.5 67.5 8.5 75.5 9.5 76.5 9.5 77.5 10.5 78.5 10.5 80.5 11.5 81.5 11.5 83.5 12.5 84.5 12.5 85.5 14.5 87.5 14.5 88.5 15.5 89.5 15.5 90.5 16.5 91.5 16.5 92.5 17.5 93.5 17.5 94.5 18.5 94.5 19.5 95.5 19.5 96.5 21.5 98.5 21.5 99.5 24.5 102.5 24.5 103.5 25.5 104.5 26.5 104.5 27.5 105.5 28.5 105.5 30.5 107.5 30.5 108.5 31.5 108.5 33.5 110.5 34.5 110.5 36.5 112.5 37.5 112.5 38.5 113.5 39.5 113.5 40.5 114.5 41.5 114.5 43.5 116.5 45.5 116.5 46.5 117.5 47.5 117.5 48.5 118.5 50.5 118.5 51.5 119.5 52.5 119.5 53.5 120.5 55.5 120.5 56.5 121.5 63.5 121.5 64.5 122.5 65.5 121.5 67.5 121.5 68.5 122.5 69.5 121.5 77.5 121.5 78.5 120.5 81.5 120.5 82.5 119.5 84.5 119.5 85.5 118.5 87.5 118.5 88.5 117.5 89.5 117.5 90.5 116.5 91.5 116.5 92.5 115.5 93.5 115.5 94.5 114.5 95.5 114.5 97.5 112.5 98.5 112.5 108.5 102.5 108.5 101.5 110.5 99.5 110.5 98.5 112.5 96.5 112.5 95.5 113.5 94.5 113.5 93.5 114.5 92.5 114.5 90.5 116.5 88.5 116.5 86.5 117.5 85.5 117.5 81.5 118.5 80.5 118.5 77.5 119.5 76.5 119.5 72.5 120.5 71.5 119.5 70.5 120.5 69.5 120.5 65.5 119.5 64.5 120.5 63.5 119.5 62.5 120.5 61.5 119.5 60.5 119.5 56.5 118.5 55.5 118.5 52.5 117.5 51.5 117.5 50.5 116.5 49.5 116.5 48.5 115.5 47.5 115.5 45.5 114.5 44.5 114.5 42.5 113.5 41.5 113.5 40.5 112.5 39.5 112.5 38.5 111.5 37.5 111.5 36.5 109.5 34.5 109.5 33.5 107.5 31.5 107.5 30.5 104.5 27.5 104.5 26.5 97.5 19.5 96.5 19.5 93.5 16.5 92.5 16.5 90.5 14.5 89.5 14.5 88.5 13.5 87.5 13.5 86.5 12.5 85.5 12.5 84.5 11.5 83.5 11.5 82.5 10.5 81.5 10.5 80.5 9.5 78.5 9.5 77.5 8.5 74.5 8.5 73.5 7.5 69.5 7.5 68.5 6.5" fill="none" stroke="#9e174d" stroke-width="1.28" stroke-linejoin="round"/><polygon points="54.5 6.5 53.5 7.5 48.5 7.5 47.5 8.5 45.5 8.5 44.5 9.5 41.5 9.5 40.5 10.5 39.5 10.5 38.5 11.5 37.5 11.5 36.5 12.5 35.5 12.5 34.5 13.5 33.5 13.5 31.5 15.5 30.5 15.5 28.5 17.5 27.5 17.5 18.5 26.5 18.5 27.5 16.5 29.5 16.5 30.5 14.5 32.5 14.5 33.5 13.5 34.5 13.5 35.5 12.5 36.5 12.5 38.5 11.5 39.5 11.5 40.5 10.5 41.5 10.5 43.5 9.5 44.5 9.5 47.5 8.5 48.5 8.5 53.5 7.5 54.5 7.5 66.5 8.5 67.5 8.5 75.5 9.5 76.5 9.5 77.5 10.5 78.5 10.5 80.5 11.5 81.5 11.5 83.5 12.5 84.5 12.5 85.5 14.5 87.5 14.5 88.5 15.5 89.5 15.5 90.5 16.5 91.5 16.5 92.5 17.5 93.5 17.5 94.5 18.5 94.5 19.5 95.5 19.5 96.5 21.5 98.5 21.5 99.5 24.5 102.5 24.5 103.5 25.5 104.5 26.5 104.5 27.5 105.5 28.5 105.5 30.5 107.5 30.5 108.5 31.5 108.5 33.5 110.5 34.5 110.5 36.5 112.5 37.5 112.5 38.5 113.5 39.5 113.5 40.5 114.5 41.5 114.5 43.5 116.5 45.5 116.5 46.5 117.5 47.5 117.5 48.5 118.5 50.5 118.5 51.5 119.5 52.5 119.5 53.5 120.5 55.5 120.5 56.5 121.5 63.5 121.5 64.5 122.5 65.5 121.5 67.5 121.5 68.5 122.5 69.5 121.5 77.5 121.5 78.5 120.5 81.5 120.5 82.5 119.5 84.5 119.5 85.5 118.5 87.5 118.5 88.5 117.5 89.5 117.5 90.5 116.5 91.5 116.5 92.5 115.5 93.5 115.5 94.5 114.5 95.5 114.5 97.5 112.5 98.5 112.5 108.5 102.5 108.5 101.5 110.5 99.5 110.5 98.5 112.5 96.5 112.5 95.5 113.5 94.5 113.5 93.5 114.5 92.5 114.5 90.5 116.5 88.5 116.5 86.5 117.5 85.5 117.5 81.5 118.5 80.5 118.5 77.5 119.5 76.5 119.5 72.5 120.5 71.5 119.5 70.5 120.5 69.5 120.5 65.5 119.5 64.5 120.5 63.5 119.5 62.5 120.5 61.5 119.5 60.5 119.5 56.5 118.5 55.5 118.5 52.5 117.5 51.5 117.5 50.5 116.5 49.5 116.5 48.5 115.5 47.5 115.5 45.5 114.5 44.5 114.5 42.5 113.5 41.5 113.5 40.5 112.5 39.5 112.5 38.5 111.5 37.5 111.5 36.5 109.5 34.5 109.5 33.5 107.5 31.5 107.5 30.5 104.5 27.5 104.5 26.5 97.5 19.5 96.5 19.5 93.5 16.5 92.5 16.5 90.5 14.5 89.5 14.5 88.5 13.5 87.5 13.5 86.5 12.5 85.5 12.5 84.5 11.5 83.5 11.5 82.5 10.5 81.5 10.5 80.5 9.5 78.5 9.5 77.5 8.5 74.5 8.5 73.5 7.5 69.5 7.5 68.5 6.5" fill="none" stroke="#ff98be" stroke-width="0.6736842105263158" stroke-linejoin="round"/></svg></div>
+<div class="modes js" hidden><button id="fill" aria-pressed="false">Fill the outer contour</button></div>
+<div class="pair"><div>Pixel count<b class="lime" id="pixels">160</b></div><div>Outer area in px²<b class="pink" id="outer">140</b></div></div>
+<div id="verdict" class="readout" role="status">At 16 × 16, 160 pixels pass and the outer area is 140 px². At 64 × 64, 2,468 pass but the area reaches 2,499.5 px². Filling the outline gives 2,581 pixels.</div>
+<figcaption>Computed from the linked photo preview. Filling colours extra pixels blue and leaves the original outline fixed. The mask and plot are enlarged to show individual cells.</figcaption></figure>
+<p>At 64 × 64, filling the contour adds 113 pixels. The outside trace alone doesn’t record the dark patches inside. Its area can even end in half a square pixel because diagonal segments can cut squares into triangles.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>So filling the outline quietly answered a different question.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Exactly. If those dark spots are marks on a coin, filling might help. If they’re holes in a washer, you might need to keep them.</div></div>
+<details><summary>Reproduce the coin results in Python</summary>
+<p>Save <a href="../assets/euro-flight.jpg">this exact JPEG</a> beside the script. The crop starts at column 14, row 212 and spans 128 pixels each way. Each row of output gives the side length, selected pixel count, outer area and filled pixel count.</p><pre><code>import cv2 as cv
+import numpy as np
+
+img = cv.imread(
+    'euro-flight.jpg', 0
+)
+crop = img[212:340, 14:142]
+for n in (16, 32, 64, 128):
+    g = cv.resize(
+        crop, (n, n),
+        interpolation=cv.INTER_AREA
+    )
+    _, mask = cv.threshold(
+        g, 90, 255, cv.THRESH_BINARY
+    )
+    contours, _ = cv.findContours(
+        mask, cv.RETR_EXTERNAL,
+        cv.CHAIN_APPROX_SIMPLE
+    )
+    edge, = contours
+    solid = np.zeros_like(mask)
+    cv.drawContours(
+        solid, contours, -1,
+        255, cv.FILLED
+    )
+    print(n, cv.countNonZero(mask),
+          cv.contourArea(edge),
+          cv.countNonZero(solid))</code></pre>
+<p>RETR_EXTERNAL keeps only outer contours. This crop produces one at each size. A different JPEG or decoder can change pixels close to the cutoff.</p></details>
+<h2>Before you set a size limit</h2>
+<ul class="tips"><li><b>Counting selected pixels?</b> Use the original binary mask. If the image has several objects, isolate the one you want first.</li>
+<li><b>Measuring a polygon?</b> Keep the contour. For a shape with holes, track the inner boundaries too. Check for edges that cross themselves, which can spoil the area calculation.</li>
+<li><b>Rejecting small parts?</b> Test a single dot, a thin strip and a known square before tuning the cutoff. Keep the image scale fixed. Neither number by itself tells you the area in square millimetres.</li></ul>
+<section class="quiz"><div class="eyeline">Bench check</div><h2>A scratch is one pixel wide and 20 pixels tall. Does zero contour area prove the mask is empty?</h2>
+<div class="js" id="answers" hidden><button id="yes">Yes, it’s empty</button><button id="no">No, count the pixels</button></div>
+<p id="feedback" role="status">No. The straight scratch contains 20 selected pixels even though its outline encloses no area.</p></section>
+<p><strong>Keep exploring</strong> · <a href="./opencv-touching-coins.html">When two coins become one object</a> · <a href="./resize-segmentation-mask-labels.html">How resizing can change a mask’s labels</a></p>
+</article></main>
+<footer><b>Sources and bench notes</b><p>Questions from the <a href="https://forum.opencv.org/t/how-to-find-the-area-of-a-binary-image-or-contour/12750">OpenCV forum</a> and <a href="https://github.com/opencv/opencv/issues/17210">OpenCV issue tracker</a> inspired the comparison. The function references above link to OpenCV 4.12.0.</p>
+<p>AI-assisted research, writing, diagrams and code for Thisandu’s EEE Bench Notes. Pip and Dot are fictional. The rectangles are illustrative. The coin figures are computed image results.</p><a href="../#posts">Browse all posts ↑</a></footer>
+<script>(()=>{
+ const el=id=>document.getElementById(id)
+ const notes=[
+ 'Start at the centre of the first pixel. The outside edge of the tile is half a step away.',
+ 'Go down. Four dots give three gaps from the first centre to the last.',
+ 'Turn right. Three more gaps give the width of the square.',
+ 'Go up to the top right dot. The pink line stays half a tile inside the outer edge.',
+ 'Close the loop. Three steps by three steps give 9 px². The mask still has 16 pixels.'
+ ]
+ let i=0,timer=null
+ function draw(){
+   const [x,y]=[[60,60],[60,240],[240,240],[240,60],[60,60]][i]
+   el('token').style.transform='translate('+x+'px,'+y+'px)'
+   el('trace').setAttribute('stroke-dashoffset',720-i*180)
+   el('inside').setAttribute('opacity',i===4?1:0)
+   el('status').textContent=(i+1)+' / 5 · '+notes[i]
+   el('next').textContent=i===4?'Start over':'Next step'
+   el('play').textContent=timer?'Pause':i===4?'Replay':i?'Resume':'Play'
+ }
+ function stop(){clearInterval(timer);timer=null}
+ el('play').onclick=()=>{
+   if(timer)stop()
+   else{
+     if(i===4)i=0
+     timer=setInterval(()=>{i++;if(i===4)stop();draw()},2500)
+   }
+   draw()
+ }
+ el('reset').onclick=()=>{stop();i=0;draw()}
+ el('next').onclick=()=>{stop();i=(i+1)%5;draw()}
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{stop();draw()})
+ function select(ids,active){
+   ids.forEach(id=>el(id).setAttribute('aria-pressed',String(id===active)))
+ }
+ const presets=['square','strip','tiny']
+ function measure(){
+   const w=+el('wide').value,h=+el('tall').value
+   const count=w*h,area=(w-1)*(h-1)
+   el('w').textContent=w+(w===1?' pixel':' pixels')
+   el('h').textContent=h+(h===1?' pixel':' pixels')
+   el('rects').setAttribute('transform','translate('+(150-w*12)+' '+(150-h*12)+')')
+   el('cells').setAttribute('width',w*24)
+   el('cells').setAttribute('height',h*24)
+   el('outline').setAttribute('d','M12 12H'+(24*w-12)+'V'+(24*h-12)+'H12Z')
+   el('point').setAttribute('opacity',count===1?1:0)
+   el('number').textContent=count
+   el('area').textContent=area
+   el('result').textContent=w+' × '+h+' = '+count+(count===1?' pixel. ':' pixels. ')+(w-1)+' × '+(h-1)+' = '+area+' px². '+(area?'The difference is '+(count-area)+'.':count===1?'A single point encloses no area.':'All the centres lie on one line.')
+   select(presets,w===10&&h===10?'square':w===1&&h===10?'strip':count===1?'tiny':'')
+ }
+ presets.forEach((id,k)=>el(id).onclick=()=>{el('wide').value=k===0?10:1;el('tall').value=k===2?1:10;measure()})
+ el('wide').oninput=el('tall').oninput=measure
+ measure()
+ const sizes=[16,32,64,128]
+ let n=16,filled=false
+ function display(){
+   sizes.forEach(k=>el('coin'+k).hidden=k!==n)
+   select(sizes.map(k=>'n'+k),'n'+n)
+   const plot=el('coin'+n),data=plot.dataset
+   const count=+(filled?data.full:data.count),area=+data.area,added=data.full-data.count
+   plot.querySelector('.extra').setAttribute('opacity',filled?1:0)
+   el('fill').setAttribute('aria-pressed',String(filled))
+   el('pixels').textContent=count
+   el('outer').textContent=area
+   el('verdict').textContent=n+' × '+n+' · '+count+' pixels, '+area+' px². '+(added===0?'Filling changes nothing at this size.':filled?'Blue adds '+added+' pixels. The pink line stays put.':'The outer area is larger by '+(area-count)+'. Try filling the dark gaps.')
+ }
+ sizes.forEach(k=>el('n'+k).onclick=()=>{n=k;display()})
+ el('fill').onclick=()=>{filled=!filled;display()}
+ display()
+ el('feedback').textContent=''
+ for(const id of ['yes','no'])el(id).onclick=()=>{
+   select(['yes','no'],id)
+   el('feedback').textContent=id==='no'?'Exactly. All 20 pixels count even though their centres form a line.':'Try the one-pixel strip again. No enclosed area doesn’t mean there are no pixels.'
+ }
+ draw()
+ document.querySelectorAll('.js').forEach(e=>e.hidden=false)
+})()
+</script></body></html>
