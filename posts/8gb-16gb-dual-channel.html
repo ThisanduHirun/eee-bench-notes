@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does 8 GB + 16 GB of RAM run in dual channel? | EEE Bench Notes</title>
+<meta name="description" content="Mix two DDR4 capacities, map Intel Flex Memory regions and trace eight reads. See why a game using 12 GB can still touch single-channel memory.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+
+.lab > svg{max-width:540px}
+.lab svg text{font:700 18px system-ui;fill:var(--ink)}
+.lab svg .rose{fill:var(--pink)}
+.lab .modes,.lab .actions{justify-content:center}
+.lab input,button{min-height:44px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.lab .readout{min-height:6em}
+.readout strong{display:block;font-size:19px;margin-bottom:4px}
+.lab label{font-weight:bold}
+.lab output{color:var(--pink);font-weight:bold}
+details{padding:14px 18px;background:var(--card);border-radius:14px}
+summary{cursor:pointer;font-weight:bold}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+.credit{display:block;font-size:14px;line-height:1.5;margin-top:8px;color:var(--faint)}
+.lab button{flex:auto}
+.lab .readout{min-height:6em}
+.photos img{height:255px;object-fit:contain;background:#101629}
+.lab .modes [aria-pressed=true]{background:var(--lime);color:#101629}
+.lab .readout strong{line-height:1.35}
+.lab > svg{max-width:480px}
+.lab svg .green{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .minor{font-size:16px;fill:var(--faint)}
+.lab .actions button,.lab .modes button{padding:10px;min-width:76px}
+.lab svg .lime{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab input{width:100%;accent-color:var(--pink)}
+.lab svg text{font-size:19px}
+@media(max-width:520px){.lab button{font-size:14px}.photos img{height:auto;max-height:300px}}
+.jump a{padding:7px 0}
+.chat:not(.right) .say.speech:before{border-radius:0;transform:rotate(45deg);left:-6px;background:#21293f}
+.chat .say.speech:after{display:none}
+.lab .readout{min-height:5em}
+.lab .actions button,.lab .modes button{min-width:65px}
+.lab .line{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lab .modes button{padding:10px 8px}
+.lab .modes button:hover{background:#394361;color:white}
+#status{min-height:6.5em}
+.lab svg #token{transition:transform .65s ease}
+.lab svg .active rect{stroke:var(--lime);stroke-width:3}
+.lab svg .active text{fill:var(--lime)}
+.lab .readout{line-height:1.5;min-height:6em}
+.lab svg .axis{font-size:17px;fill:#dbe3ff}
+.lab .line output{font-size:16px}
+.lab .readout strong{display:block;font-size:19px;line-height:1.35;margin-bottom:6px}
+.lab .line{margin:15px 0 0}
+.lab .line b{font-size:16px}
+.lab svg .label{font-size:18px;fill:var(--faint)}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .green{fill:var(--lime)}
+.lab .modes button{min-height:46px}
+.lab .modes button{min-width:49px}.lab .modes{gap:7px}
+.lab .readout{font-variant-numeric:tabular-nums;min-height:5.4em}
+.lab .line{align-items:center}
+.lab .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.lab select{font:inherit;display:block;width:100%;min-height:46px;padding:6px;border-radius:10px;background:#252f4c;border:1px solid #95a6c8;color:white;margin-top:6px}
+.lab select:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.lab .seq{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;text-align:center;margin:10px 0 14px}
+.lab .seq b{font-size:17px;padding:8px 0;background:#31402b;color:var(--lime);border-radius:5px}
+.lab .seq .b{background:#442741;color:var(--pink)}
+.lab .seq small{font-size:14px;color:white}
+.lab svg .ink{fill:#111628;font-weight:800}
+@media(max-width:510px){#status{min-height:8em}.lab .modes button{font-size:14px}.lab .pair label{font-size:15px}}
+</style>
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+<div class="kicker">How engineers beat the limit &nbsp; / &nbsp; Electronics</div>
+<div class="small"><time datetime="2026-12-21">21 Dec 2026</time> &nbsp; · &nbsp; 5 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Does 8 GB + 16 GB of RAM run in <em>dual channel?</em></h1>
+<p class="intro">Partly. On a DDR4 system using Intel Flex Memory, with one compatible stick on each channel, <strong>16 GB runs in dual channel and the remaining 8 GB runs in single channel.</strong> Both regions exist at the same time.</p>
+<div class="jump"><a href="#lab">Mix RAM</a><a href="#replay">Follow a read</a><a href="#test">Skip a line</a></div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>My laptop has 8 GB and one free slot. If I buy 16 GB, will the odd pair ruin dual channel?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Cover half the long stick in this drawing. How much can you line up with the short one?</div></div>
+<p>A <strong>channel</strong> is a data path between the memory controller and RAM. Imagine two supermarket checkouts. Two shoppers can be served side by side. But if only one counter has any shoppers left, the other cashier can’t help by scanning the same basket twice.</p>
+<p>Here the controller directs requests using memory addresses. The amount of space it can spread evenly over both paths depends on the smaller channel.</p>
+<figure class="lab" id="lab"><div class="eyeline">01 · Capacity experiment</div>
+<h2>What if you double the bigger stick?</h2>
+<p>Start with 16 GB and 8 GB. Change just the larger one to 32 GB. Watch the paired part of the bars.</p>
+<div class="js" hidden><div class="pair"><label>Channel A<select id="a"><option value="0" >Empty</option><option value="4" >4 GB</option><option value="8" >8 GB</option><option value="16" selected>16 GB</option><option value="32" >32 GB</option></select></label><label>Channel B<select id="b"><option value="0" >Empty</option><option value="4" >4 GB</option><option value="8" selected>8 GB</option><option value="16" >16 GB</option><option value="32" >32 GB</option></select></label></div>
+<div class="modes" role="group" aria-label="Channel capacities in GB"><button id="mixed">16 + 8</button><button id="large">32 + 8</button><button id="same">16 + 16</button></div></div>
+<svg viewBox="0 0 360 256" id="capacity" role="img" aria-label="Each channel contributes 8 GB to the paired region. Channel A has 8 GB left over.">
+<text x="20" y="30" id="aName">Channel A · 16 GB</text>
+<text x="20" y="116" id="bName">Channel B · 8 GB</text>
+<g fill="#303952"><rect x="20" y="42" width="320" height="42" rx="4"/><rect x="20" y="128" width="320" height="42" rx="4"/></g>
+<g fill="#d1fa7d"><rect id="aPair" x="20" y="42" width="80" height="42"/><rect id="bPair" x="20" y="128" width="80" height="42"/></g>
+<g fill="#ffa8c5"><rect id="aExtra" x="100" y="42" width="80" height="42"/><rect id="bExtra" x="100" y="128" width="0" height="42"/></g>
+<g text-anchor="middle"><text id="ap" x="60" y="70" class="ink">8</text><text id="bp" x="60" y="156" class="ink">8</text><text id="ax" x="140" y="70" class="ink">8</text><text id="bx" x="140" y="156" class="ink"></text></g>
+<path d="M20 184H340M20 178v12m80-12v12m80-12v12m80-12v12m80-12v12" fill="none" stroke="#b6c2db"/>
+<g text-anchor="middle" class="ticks"><text x="20" y="211" class="minor">0</text><text x="100" y="211" class="minor">8</text><text x="180" y="211" class="minor">16</text><text x="260" y="211" class="minor">24</text><text x="340" y="211" class="minor">32</text><text x="180" y="241">Capacity per channel (GB)</text></g></svg>
+<div id="result" role="status" class="readout"><strong>24 GB total</strong>16 GB dual channel · 8 GB single channel</div>
+<figcaption>Lime shows the equal contributions. Pink marks the excess on one channel. The numbers inside the bars are GB. These are example channel totals, independent of what your board accepts.</figcaption></figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>I added 16 GB, but the paired part didn’t grow at all!</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try spending that upgrade on the smaller side instead. With 16 GB on each side, all 32 GB can pair up.</div></div>
+<details><summary>Work it out for any two channel totals</summary>
+<p>Double the smaller capacity to find the dual-channel region. Subtract that from the total to find the single-channel region. For 32 + 8, that gives 2 × 8 = 16 GB paired and 40 − 16 = 24 GB left over. The larger stick supplies both kinds of memory.</p></details>
+<h2>What are the two channels doing?</h2>
+<p>Your CPU keeps recently used data in a small, fast memory called a cache. A chunk of data that fits in one cache entry is a <strong>cache line</strong>. Imagine your game needs two neighbouring chunks of scenery that must come from RAM.</p>
+<p>In the simple mapping described in <a href="https://cdrdv2-public.intel.com/655258/655258-011.pdf#page=115">Intel’s 12th Gen Core datasheet</a>, consecutive 64-byte lines in the paired region alternate between channels. Engineers call this <strong>interleaving</strong>. A second request can get going on the other path while the first is still in flight.</p>
+<figure id="replay" class="lab"><div class="eyeline">02 · Replay two reads</div>
+<h2>Can the second read start early?</h2>
+<p>Zoom into the paired region. We number the lines from zero and start on A. Both requests are ready and independent.</p>
+<svg viewBox="0 0 360 306" role="img" aria-label="Adjacent lines zero and one in the paired region go to different channels, allowing their reads to overlap.">
+<path d="M25 31V271" stroke="#607096" stroke-width="2" stroke-dasharray="4 5"/><path d="M197 53v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 113v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 173v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 233v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><g id="node0"><rect x="52" y="10" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="38" text-anchor="middle">Read two adjacent lines</text></g><g id="node1"><rect x="52" y="70" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="98" text-anchor="middle">Find the paired region</text></g><g id="node2"><rect x="52" y="130" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="158" text-anchor="middle">Line 0 → Channel A</text></g><g id="node3"><rect x="52" y="190" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="218" text-anchor="middle">Line 1 → Channel B</text></g><g id="node4"><rect x="52" y="250" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="278" text-anchor="middle">Both reads can overlap</text></g>
+<g id="token" style="transform:translateY(0px)"><circle cx="25" cy="31" r="11" fill="#d1fa7d"/><path d="M22 26l6 5-6 5" stroke="#101629" stroke-width="3" fill="none"/></g></svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="next">Next step</button><button id="reset">Reset</button></div>
+<div class="readout" id="status" role="status">The controller can send line 1 to B before line 0 returns from A.</div>
+<figcaption>The animation shows how addresses pick a path. Step duration is for reading only.</figcaption></figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>So two channels make every read twice as fast?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>One basket still goes through one checkout. Let’s see what happens when all eight baskets visit the same cashier.</div></div>
+<figure class="lab" id="test"><div class="eyeline">03 · Eight reads, two paths</div>
+<h2>Can you leave one channel idle?</h2>
+<p>Stay in the paired region. Read every line, then every second line. The spacing between starting addresses is called the <b>stride</b>. Keep the first request on A.</p>
+<div class="js" hidden>
+<div class="line"><label for="stride">Stride in bytes</label><output id="amount" for="stride">64</output></div>
+<input type="range" id="stride" min="64" max="512" step="64" value="64">
+<div class="modes"><button id="one">64 B</button><button id="two">128 B</button><button id="three">192 B</button></div>
+<label style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input type="checkbox" id="tail" style="width:22px;flex:none;margin:0">Read the extra 8 GB on A instead</label></div>
+<p class="legend">Line number above · channel below</p>
+<div class="seq" id="seq" aria-hidden="true"><b class=""><small>0</small>A</b><b class="b"><small>1</small>B</b><b class=""><small>2</small>A</b><b class="b"><small>3</small>B</b><b class=""><small>4</small>A</b><b class="b"><small>5</small>B</b><b class=""><small>6</small>A</b><b class="b"><small>7</small>B</b></div>
+<div class="readout" id="verdict" role="status"><strong>A gets 4 · B gets 4</strong>Adjacent lines alternate. At 128 bytes, lines 0, 2, 4, … all go to A.</div>
+<figcaption>Fixed 16 + 8 GB example. Eight 64-byte reads always request 512 bytes. The diagram counts requests reaching RAM under a simple alternating address rule. It omits caches, prefetching and other traffic. Actual address mapping can vary.</figcaption></figure>
+<p>At a stride of 192 bytes you move three lines at a time. An odd step swaps sides again. In the single-channel region every request goes to the larger side regardless of stride. These counts show opportunities for parallel work. They can’t tell you a game’s frame rate.</p>
+<h2>Does everything slow down at 16 GB?</h2>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>The memory meter says 12 GB in use. That means all 12 must be in the paired region, right?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Would the meter look any different if 10 GB landed there and 2 GB landed on the other side?</div></div>
+<p>Both arrangements add up to 12 GB. The meter alone can’t distinguish them. Windows gives programs <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/virtual-address-spaces">virtual addresses</a>. Even a continuous block in a game can be backed by scattered pieces of physical memory.</p>
+<p>The controller chooses a channel for each physical address. Crossing 16 GB of usage doesn’t flip the whole PC into single-channel mode. What matters for performance is <strong>which addresses get read and written most often</strong> and whether the program is waiting for memory.</p>
+<div class="photos" id="photos">
+<figure class="hardware"><img src="../assets/system-ddr4.jpg" width="960" height="368" alt="Red G.Skill Ripjaws V DDR4 module with a row of gold contacts."><figcaption><b>One module.</b> The gold contacts carry signals to the board. The split into two regions happens in the address mapping. You won’t see a dividing line on the stick.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg">RAM Module (SDRAM-DDR4)</a> · ElooKoN · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/dimm-slots.jpg" width="960" height="397" alt="Four alternating light and dark memory slots with retaining clips on a motherboard."><figcaption><b>Four sockets.</b> Two sockets can share one channel. Check the labels in your manual before counting channels. This board illustrates the sockets only.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Four_SDRAM_DIMM_slots_on_a_computer_motherboard.jpg">Four SDRAM DIMM slots on a computer motherboard</a> · Project Kei · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+</div>
+<h2>Which upgrade makes sense?</h2>
+<ul class="tips"><li><strong>Check the layout first.</strong> Look up the supported capacity, memory type and slot pairing for your exact model. For example, the <a href="https://dlcdnets.asus.com/pub/ASUS/mb/LGA1151/PRIME_Z390-P/E15011_PRIME_Z390-P_UM_v3_web.pdf#page=17">ASUS PRIME Z390-P manual</a> groups A1 and A2 on the same channel. It also lists requirements for mixing modules.</li>
+<li><strong>Have a fixed 8 GB and need more than 16 GB?</strong> If supported, adding 16 GB gives you extra room while keeping a 16 GB paired region. Adding 8 GB gives the same paired capacity with less room overall.</li>
+<li><strong>Choosing from scratch?</strong> Equal totals on the two channels let the controller interleave the entire capacity. Check the actual memory speed after an upgrade and compare the same workload. Mixing sticks can change the settings they run at.</li></ul>
+<section class="quiz"><div class="eyeline">Bench check</div><h2>Two 8 GB sticks on one channel and a single 16 GB stick on the other. Can all 32 GB be paired?</h2>
+<p>Assume the board supports that arrangement and uses the mapping above.</p>
+<div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
+<p id="feedback" role="status">Yes. The controller sees 16 GB on each channel even though there are three sticks.</p></section>
+<p><strong>Keep exploring</strong> · <a href="./ddr4-half-speed.html">Why DDR4-3200 can show 1600 MHz</a> · <a href="./ddr4-cl16-vs-cl18.html">How two different RAM timings can both give 10 ns</a></p>
+</article></main>
+<footer><b>Sources and bench notes</b>
+<p>Readers asked about <a href="https://www.reddit.com/r/GamingLaptops/comments/1rimf4k/upgrading_to_24gb_ram_8gb_16gb_will_flex_mode/">upgrading to 24 GB</a>, <a href="https://www.reddit.com/r/GamingLaptops/comments/1vf9on1/dual_channel_16gb_vs_flex_mode_24gb/">16 GB versus 24 GB in a gaming laptop</a> and <a href="https://rog-forum.asus.com/t5/hardware-build-advice/mixed-memory-sizes-in-dual-channel-slots/td-p/831479">mixed capacities across four sockets</a>. The technical basis is <a href="https://cdrdv2-public.intel.com/655258/655258-011.pdf#page=115">Intel’s datasheet, section 5.1.6, pages 115–117</a>. The example covers two DDR4 channels. Check your platform before applying it to another memory design.</p>
+<p>AI assisted with research, writing, diagrams and code for Thisandu’s EEE Bench Notes. Pip and Dot are fictional. Capacities, placements and read patterns are illustrative. No hardware benchmark was run.</p>
+<a href="../#posts">Browse all posts ↑</a></footer>
+<script>(()=>{
+ const el=id=>document.getElementById(id)
+ const notes=[
+ 'Two adjacent 64-byte lines are needed from RAM. Neither request depends on the result of the other.',
+ 'The physical addresses put both lines in the paired region. Both channels can contribute.',
+ 'The controller routes the first read to channel A in our example.',
+ 'The next line belongs to B. Its request can start while A is busy.',
+ 'The two reads can overlap. Each line still comes from just one channel.'
+ ]
+ let i=0,timer=null
+ function draw(){
+   el('token').style.transform='translateY('+(60*i)+'px)'
+   notes.forEach((_,j)=>el('node'+j).classList.toggle('active',i===j))
+   el('status').textContent=(i+1)+' / 5 · '+notes[i]
+   el('next').textContent=i===4?'Start over':'Next step'
+   el('play').textContent=timer?'Pause':i===4?'Replay':i?'Resume':'Play'
+ }
+ function stop(){clearInterval(timer);timer=null}
+ el('play').onclick=()=>{
+   if(timer)stop()
+   else{
+     if(i===4)i=0
+     timer=setInterval(()=>{i++;if(i===4)stop();draw()},2500)
+   }
+   draw()
+ }
+ el('reset').onclick=()=>{stop();i=0;draw()}
+ el('next').onclick=()=>{stop();i=(i+1)%5;draw()}
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{stop();draw()})
+ function select(ids,active){
+   ids.forEach(id=>el(id).setAttribute('aria-pressed',String(id===active)))
+ }
+ function preset(input,values,update){
+   for(const [id,n] of Object.entries(values)){
+     el(id).onclick=()=>{el(input).value=n;update()}
+   }
+   el(input).oninput=update
+   update()
+ }
+ const combos={mixed:[16,8],large:[32,8],same:[16,16]}
+ function layout(){
+   const a=+el('a').value,b=+el('b').value,p=Math.min(a,b)
+   select(Object.keys(combos),Object.keys(combos).find(id=>combos[id][0]===a&&combos[id][1]===b))
+   for(const [id,n] of [['a',a],['b',b]]){
+     el(id+'Name').textContent='Channel '+id.toUpperCase()+' · '+n+' GB'
+     el(id+'Pair').setAttribute('width',10*p)
+     el(id+'Extra').setAttribute('x',20+10*p)
+     el(id+'Extra').setAttribute('width',10*(n-p))
+     el(id+'p').setAttribute('x',20+5*p)
+     el(id+'p').textContent=p||''
+     el(id+'x').setAttribute('x',20+5*(p+n))
+     el(id+'x').textContent=(n-p)||''
+   }
+   const desc=a+b?2*p+' GB dual channel · '+Math.abs(a-b)+' GB single channel':'Both channels are empty. Choose a capacity to begin.'
+   el('capacity').setAttribute('aria-label','A has '+a+' GB. B has '+b+' GB. '+desc)
+   el('result').innerHTML='<strong>'+(a+b)+' GB total</strong>'+desc
+ }
+ for(const [id,[a,b]] of Object.entries(combos))el(id).onclick=()=>{
+   el('a').value=a
+   el('b').value=b
+   layout()
+ }
+ el('a').onchange=el('b').onchange=layout
+ layout()
+ const strides={one:64,two:128,three:192}
+ function route(){
+   const n=+el('stride').value,tail=el('tail').checked
+   el('amount').textContent=n
+   el('stride').setAttribute('aria-valuetext',n+' bytes')
+   select(Object.keys(strides),Object.keys(strides).find(id=>strides[id]===n))
+   let b=0
+   const seq=Array.from({length:8},(_,i)=>{
+     const line=i*n/64,second=!tail&&line%2===1
+     if(second)b++
+     return '<b class="'+(second?'b':'')+'"><small>'+line+'</small>'+(second?'B':'A')+'</b>'
+   })
+   el('seq').innerHTML=seq.join('')
+   const why=tail?'All eight lines live on A. The numbering restarts at the start of this region.':b?'Each jump crosses an odd number of lines. The channel changes every time.':'Each jump is an even number of lines. Every request stays on A.'
+   el('verdict').innerHTML='<strong>A gets '+(8-b)+' · B gets '+b+'</strong>'+why
+ }
+ preset('stride',strides,route)
+ el('tail').onchange=route
+ el('feedback').textContent=''
+ for(const id of ['yes','no'])el(id).onclick=()=>{
+   select(['yes','no'],id)
+   el('feedback').textContent=id==='yes'?'Exactly. Both channels have 16 GB, so all 32 GB can pair up.':'Try adding the two sticks on the first channel. Their combined capacity matches the other channel.'
+ }
+ draw()
+ document.querySelectorAll('.js').forEach(e=>e.hidden=false)
+})()
+</script></body></html>
