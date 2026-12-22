@@ -215,7 +215,7 @@ file_it = probs.max(dim=1).values &gt;= 0.80</code></pre>
 <p>Lowering the cutoff can reduce manual review but may let more mistakes through. Fix the calculation first, then choose a threshold using labeled examples like the photos you expect to receive. Even a correctly computed score can be <a href="./ai-confident-wrong-softmax.html">confidently wrong</a>.</p>
 <section class="quiz"><h2>One last album check</h2><p>Can an ordinary second softmax over three class probabilities give the winner 70%?</p>
 <div class="js" id="answers" hidden><button id="yes">Yes</button><button id="no">No</button></div><p id="feedback" role="status">No. Two other labels each get a weight of at least one. That leaves at most 57.61% for the winner.</p></section>
-<p>Next · <a href="./ai-accuracy-loss-both-rise.html">Why can accuracy and loss both go up?</a></p>
+<p>Next · <a href="./keras-single-softmax.html">Why does my Keras model give every photo a score of 1.0?</a> · <a href="./ai-accuracy-loss-both-rise.html">Why can accuracy and loss both go up?</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>PyTorch · <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.Softmax.html">Softmax formula</a> · <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html">CrossEntropyLoss inputs</a> · <a href="https://docs.pytorch.org/docs/2.16/generated/torch.argmax.html">Finding the largest score with argmax</a></p>
