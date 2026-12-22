@@ -262,7 +262,7 @@ for t in model.estimators_:
 <section class="quiz"><div class="eyeline">Bench check</div><h2>You add a 144 cm trip and retrain. Is a prediction of 162 cm possible yet with this forest?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. The new maximum is 144 cm. Averages still can’t reach 162 cm.</p></section>
-<p><strong>Keep exploring</strong> · <a href="./knn-changing-units.html">Why changing units can flip a prediction</a> · <a href="./robot-drive-straight.html">Why a robot veers off course</a></p>
+<p><strong>Keep exploring</strong> · <a href="./negative-r2-score.html">How can my model get a negative R² score?</a> · <a href="./knn-changing-units.html">Why changing units can flip a prediction</a> · <a href="./robot-drive-straight.html">Why a robot veers off course</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Readers asked about <a href="https://stats.stackexchange.com/questions/190503/decision-trees-and-regression-can-predicted-values-be-outside-range-of-trainin">predicting beyond the training range</a> and <a href="https://stats.stackexchange.com/questions/338799/what-would-cause-random-forest-to-not-predict-the-values-on-the-tails">missing extreme values</a>. See scikit-learn’s <a href="https://scikit-learn.org/stable/modules/generated/sklearn.tree.DecisionTreeRegressor.html">tree leaf rules</a> and <a href="https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestRegressor.html">forest sampling and prediction</a>. The limit here applies to standard regression trees with constant mean outputs. Other designs can fit a line inside a leaf.</p>
