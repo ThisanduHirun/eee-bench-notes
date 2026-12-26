@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does my Arduino miss a quick button press? | EEE Bench Notes</title>
+<meta name="description" content="Move a tap between pin reads, tune a debounce timer and use millis() to blink an Uno LED while counting button presses with Pip and Dot.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+
+.lab > svg{max-width:540px}
+.lab svg text{font:700 18px system-ui;fill:var(--ink)}
+.lab svg .rose{fill:var(--pink)}
+.lab .modes,.lab .actions{justify-content:center}
+.lab input,button{min-height:44px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.lab .readout{min-height:6em}
+.readout strong{display:block;font-size:19px;margin-bottom:4px}
+.lab label{font-weight:bold}
+.lab output{color:var(--pink);font-weight:bold}
+details{padding:14px 18px;background:var(--card);border-radius:14px}
+summary{cursor:pointer;font-weight:bold}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+.credit{display:block;font-size:14px;line-height:1.5;margin-top:8px;color:var(--faint)}
+.lab button{flex:auto}
+.lab .readout{min-height:6em}
+.photos img{height:255px;object-fit:contain;background:#101629}
+.lab .modes [aria-pressed=true]{background:var(--lime);color:#101629}
+.lab .readout strong{line-height:1.35}
+.lab > svg{max-width:480px}
+.lab svg .green{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .minor{font-size:16px;fill:var(--faint)}
+.lab .actions button,.lab .modes button{padding:10px;min-width:76px}
+.lab svg .lime{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab input{width:100%;accent-color:var(--pink)}
+.lab svg text{font-size:19px}
+@media(max-width:520px){.lab button{font-size:14px}.photos img{height:auto;max-height:300px}}
+.jump a{padding:7px 0}
+.chat:not(.right) .say.speech:before{border-radius:0;transform:rotate(45deg);left:-6px;background:#21293f}
+.chat .say.speech:after{display:none}
+.lab .readout{min-height:5em}
+.lab .actions button,.lab .modes button{min-width:65px}
+.lab .line{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lab .modes button{padding:10px 8px}
+.lab .modes button:hover{outline:2px solid #b7c7fa}.lab .modes [aria-pressed=true]{background:var(--lilac)}.lab svg .mark{font-size:17px}.lab .readout{min-height:5em}.photos img{height:auto}.lab svg .dot{fill:#ffa8c5;fill-opacity:.64}.lab svg .target{stroke:#d1fa7d;stroke-width:2;fill:none;stroke-dasharray:4 3}.lab .line{margin-top:4px}.lab svg .state{font-size:18px;fill:#0e1120}
+#status{min-height:6.5em}
+.lab svg #token{transition:transform .65s ease}
+.lab svg .active rect{stroke:var(--lime);stroke-width:3}
+.lab svg .active text{fill:var(--lime)}
+.lab .readout{line-height:1.5;min-height:6em}
+.lab svg .axis{font-size:17px;fill:#dbe3ff}
+.lab .line output{font-size:16px}
+.lab .readout strong{display:block;font-size:19px;line-height:1.35;margin-bottom:6px}
+.lab .line{margin:15px 0 0}
+.lab .line b{font-size:16px}
+.lab svg .label{font-size:18px;fill:var(--faint)}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .green{fill:var(--lime)}
+.lab .modes button{min-height:46px}
+.lab .modes button{min-width:49px}.lab .modes{gap:7px}
+.lab .readout{font-variant-numeric:tabular-nums;min-height:5.4em}
+.lab .line{align-items:center}
+
+
+
+.lab input[type=range]{height:44px}
+summary{min-height:44px}
+.lab .modes button{flex:1}
+.lab .modes button[aria-pressed=true]{color:#101629}
+.lab svg .key{font-size:17px}
+.lab svg .measure{font-size:19px}
+.lab .readout{min-height:6em}
+.lab svg .linework{stroke-linejoin:round;stroke-linecap:round;fill:none}
+.lab svg .muted{fill:var(--faint);font-size:16px}
+@media(max-width:510px){#status{min-height:8em}.lab .modes button{font-size:14px}}
+.lab .modes button{min-width:88px}
+.lab .line{gap:8px}
+.lab .readout{font-weight:400}
+.lab svg .caption{font-size:16px;fill:#e0e6ff}
+.lab svg .screenText{font-size:19px;fill:#0d1423}
+.lab svg .axisText{font-size:17px;fill:#d5def6}
+.lab .modes button:focus-visible{outline:3px solid white}
+.lab .modes button[aria-pressed=true]{background:#c2b3ff}
+details p{overflow-wrap:anywhere}
+.lab .readout#verdict{font-weight:400}
+.lab .modes button{min-width:99px}
+.lab .modes button[aria-pressed=true]{color:#101426}
+.lab svg .large{font-size:22px}
+.lab .line output{font-size:18px}
+.lab .modes{margin:8px 0 16px}
+.lab .modes button small{color:inherit}
+.lab .modes button{line-height:1.5}
+code{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;font:15px/1.6 monospace;background:#090f1e;padding:14px;border-radius:14px}
+pre code{font-size:inherit}
+.lab svg text.axisText{font-size:17px}
+.lab svg text.keyText{font-size:16px;fill:#d0dcfe}
+.lab svg text.marker{font-size:18px;fill:#101629}
+.lab svg{max-width:560px}
+#result,#summary{min-height:8em}
+@media(max-width:450px){pre{font-size:13px;padding:10px}#result,#summary{min-height:10em}}
+
+</style>
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+<div class="kicker">How engineers beat the limit &nbsp; / &nbsp; Electronics</div>
+<div class="small"><time datetime="2026-12-26">26 Dec 2026</time> &nbsp; · &nbsp; 6 min read &nbsp; · &nbsp; Beginner</div>
+<h1>Why does my Arduino miss a <em>quick button press?</em></h1>
+<p class="intro">If your sketch calls <code>delay()</code> between button reads, a whole tap can start and finish while the sketch waits. Use <code>millis()</code> to check when the LED needs to change, so the loop can keep reading the button in between.</p>
+<div class="jump"><a href="#lab">Move a tap</a><a href="#replay">Replay the miss</a><a href="#test">Tune the filter</a><a href="#code">Try the sketch</a></div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>My quiz button works if I hold the button. A quick tap sometimes scores nothing.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Leave the wires alone for a moment. Can you make the same tap count just by starting it later?</div></div>
+<h2>Two snapshots of an empty seat</h2>
+<p>Imagine taking a photo of a chair every half second. A cat jumps onto it and off again between photos. Both pictures show an empty chair. Looking at them more carefully won’t bring the cat back.</p>
+<p>A button read works much the same way. On our Uno R3, a built-in pull-up resistor holds digital pin 2 <strong>HIGH</strong> when the button is open. Pressing the button connects the pin to ground, making it <strong>LOW</strong>. Each call to <code>digitalRead(2)</code> gives us one snapshot of that level.</p>
+<p>Say the quiz box reads the button, flips its ready light and calls <code>delay(500)</code>. The light looks fine. But when did the sketch last check for an answer?</p>
+<figure class="lab" id="lab">
+<div class="eyeline">01 · Timing experiment</div>
+<h2>Make an 80 ms tap disappear</h2>
+<p>Move the tap without changing its length. Can you get a read inside the pink band on both rows?</p>
+<div class="js" hidden><div class="line"><label for="start">Tap starts at</label><output for="start" id="when">120 ms</output></div>
+<input id="start" type="range" min="10" max="510" step="10" value="120">
+<div class="modes"><button id="early">Start at 120 ms</button><button id="late">Start at 460 ms</button></div></div>
+<svg viewBox="0 0 360 274" role="img" aria-label="The same 80 millisecond tap lines up with two reading schedules. Dots are pin reads. The shaded band is the time held down. Exact readings follow.">
+<g text-anchor="middle">
+<rect id="band" x="90" y="42" width="40" height="174" rx="5" fill="#ff87ae" fill-opacity=".23"/>
+<text class="pink" x="180" y="26" id="interval">Pressed 120–200 ms</text>
+<path d="M30 79H330M30 183H330M30 219H330" fill="none" stroke="#8292b6" stroke-width="2"/>
+<text x="180" y="60" class="lime">Read every 500 ms</text><circle cx="30.0" cy="79" r="3.7" fill="#d1fa7d"/><circle cx="280.0" cy="79" r="3.7" fill="#d1fa7d"/>
+<g id="slow"></g><text x="180" y="111" id="slowLabel">Missed</text>
+<text x="180" y="157" class="lime">Read every 20 ms</text><circle cx="30.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="40.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="50.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="60.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="70.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="80.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="90.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="100.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="110.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="120.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="130.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="140.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="150.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="160.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="170.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="180.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="190.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="200.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="210.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="220.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="230.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="240.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="250.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="260.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="270.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="280.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="290.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="300.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="310.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="320.0" cy="183" r="3.7" fill="#d1fa7d"/><circle cx="330.0" cy="183" r="3.7" fill="#d1fa7d"/>
+<g id="fast"><path d="M90 171v24m10-24v24m10-24v24m10-24v24" stroke="#ffb4d1" stroke-width="3"/></g>
+<text class="axisText" x="30.0" y="242">0</text><text class="axisText" x="80.0" y="242">100</text><text class="axisText" x="130.0" y="242">200</text><text class="axisText" x="180.0" y="242">300</text><text class="axisText" x="230.0" y="242">400</text><text class="axisText" x="280.0" y="242">500</text><text class="axisText" x="330.0" y="242">600</text><text x="180" y="267" class="axisText">Time (ms)</text></g></svg>
+<div class="readout" role="status" id="result"><strong>Slow loop misses it. Fast loop sees it.</strong>Slow loop reads HIGH twice. Fast loop reads LOW at 120, 140, 160 and 180 ms.</div>
+<figcaption>Lime dots are reads. A vertical tick marks each LOW. These are ideal, evenly spaced reads with a clean switch. The start counts as pressed and the release counts as open. Real code adds overhead and timing varies.</figcaption>
+</figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>At 460 ms both loops see it. But the fast one saw four LOWs. Did I just win four points?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Only if we count every snapshot. We want one point when the button changes from up to down.</div></div>
+<p><strong>Try 420 ms, then 430 ms.</strong> At 420 the tap ends exactly at the slow read, so the pin already reads HIGH in this model. Just 10 ms later and the read lands inside the tap. In a real circuit, leave room for timing variation instead of relying on an exact tie.</p>
+<h2>What the delay actually stops</h2>
+<p>Repeatedly asking the pin for its level is called <strong>polling</strong>. The catch is the longest gap between those questions. To see every clean 80 ms tap at least once, keep that gap below 80 ms. You’ll need more time inside the tap if you also want to confirm it with a second reading.</p>
+<figure class="lab" id="replay">
+<div class="eyeline">02 · One pass through the slow loop</div>
+<h2>Where did the evidence go?</h2>
+<svg viewBox="0 0 360 306" role="img" aria-label="The sketch reads HIGH at zero. The button closes at 120 milliseconds and opens at 200 during the wait. The next read at 500 is HIGH again.">
+<path d="M25 31V271" stroke="#607096" stroke-width="2" stroke-dasharray="4 5"/><path d="M197 53v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 113v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 173v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 233v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><g id="node0"><rect x="52" y="10" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="38" text-anchor="middle">0 ms · Read HIGH</text></g><g id="node1"><rect x="52" y="70" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="98" text-anchor="middle">120 ms · Button closes</text></g><g id="node2"><rect x="52" y="130" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="158" text-anchor="middle">200 ms · Button opens</text></g><g id="node3"><rect x="52" y="190" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="218" text-anchor="middle">500 ms · Read HIGH</text></g><g id="node4"><rect x="52" y="250" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="278" text-anchor="middle">Compare the readings</text></g>
+<g id="token" style="transform:translateY(0px)"><circle cx="25" cy="31" r="11" fill="#d1fa7d"/><path d="M22 26l6 5-6 5" stroke="#101629" stroke-width="3" fill="none"/></g></svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="next">Next step</button><button id="reset">Reset</button></div>
+<div class="readout" id="status" role="status">The only readings are HIGH at 0 ms and HIGH at 500 ms. A tap between them leaves the same record as no tap.</div>
+<figcaption>Fixed replay of the first example. The steps are slowed down for reading. Their spacing doesn’t represent elapsed time.</figcaption>
+</figure>
+<p>On the Uno R3, <a href="https://docs.arduino.cc/language-reference/en/functions/time/delay/">delay()</a> pauses progress through this sketch. Interrupts can still run. The board can keep time, but our next button read has to wait until the delay returns. Nothing in this polling sketch saves the brief LOW for us.</p>
+<h2>How engineers beat the limit</h2>
+<p>Give the light and the button separate jobs. Save the time when the light last changed. On each trip around the loop, read the button and check how much time has passed. If the light isn’t due yet, go round again. The LED keeps its state between changes.</p>
+<p>Now remember the last accepted button level. Count only the change from HIGH to LOW. Holding it down won’t score again. The catch is that metal contacts can bounce, briefly opening and closing during a single tap.</p>
+<div class="photos" id="photos">
+<figure class="hardware"><img src="../assets/oomlout-tactile.jpg" width="960" height="640" loading="lazy" alt="A four-legged tactile switch with a round black plunger on top of a square metal cover."><figcaption><b>One movement under your finger.</b> The contacts beneath the plunger can make several electrical transitions. The next experiment models one possible sequence.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:BUTA-06-X-STAN-01.jpg">BUTA-06-X-STAN-01</a> · oomlout · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/uno-r3-honcode.jpg" width="960" height="720" loading="lazy" alt="Blue Arduino Uno R3 with USB socket on the left and digital pin headers across the top."><figcaption><b>Two jobs on one board.</b> Find the digital row at the top. Pin 2 takes the button input. The built-in LED gives you a second job to watch.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Arduino_Uno_Rev3_with_Atmega328P.jpg">Arduino Uno Rev3 with ATmega328P</a> · HonCode · Wikimedia Commons · resized · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a></span></figcaption></figure>
+</div>
+<figure class="lab" id="test">
+<div class="eyeline">03 · Contact bounce</div>
+<h2>Can one tap score twice, once or never?</h2>
+<p>This time the sketch reads every 10 ms. Each new raw level restarts a timer. Accept the new level once it has stayed unchanged in the readings for at least the chosen time. This is <strong>debouncing</strong>.</p>
+<div class="js" hidden><div class="line"><label for="wait">Required stable time</label><output for="wait" id="hold">20 ms</output></div>
+<input type="range" min="0" max="80" step="10" value="20" id="wait">
+<div class="modes"><button id="none">0 ms</button><button id="normal">20 ms</button><button id="long">80 ms</button></div></div>
+<svg viewBox="0 0 360 234" role="img" aria-label="The pin reads LOW at 10 milliseconds, HIGH at 20, LOW from 30 through 90, then HIGH from 100. Markers below show which presses count.">
+<g text-anchor="middle">
+<text x="180" y="28">Raw pin readings</text><rect x="26" y="52" width="18" height="26" rx="4" fill="#c1b5ff"/><text class="marker" x="35" y="71">H</text><rect x="48" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="57" y="113">L</text><rect x="70" y="52" width="18" height="26" rx="4" fill="#c1b5ff"/><text class="marker" x="79" y="71">H</text><rect x="92" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="101" y="113">L</text><rect x="114" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="123" y="113">L</text><rect x="136" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="145" y="113">L</text><rect x="158" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="167" y="113">L</text><rect x="180" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="189" y="113">L</text><rect x="202" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="211" y="113">L</text><rect x="224" y="94" width="18" height="26" rx="4" fill="#ffa8c5"/><text class="marker" x="233" y="113">L</text><rect x="246" y="52" width="18" height="26" rx="4" fill="#c1b5ff"/><text class="marker" x="255" y="71">H</text><rect x="268" y="52" width="18" height="26" rx="4" fill="#c1b5ff"/><text class="marker" x="277" y="71">H</text><rect x="290" y="52" width="18" height="26" rx="4" fill="#c1b5ff"/><text class="marker" x="299" y="71">H</text><rect x="312" y="52" width="18" height="26" rx="4" fill="#c1b5ff"/><text class="marker" x="321" y="71">H</text>
+<path d="M35 145H321" stroke="#a4afd5" stroke-width="2"/>
+<g id="events"><path d="M145 130v28" stroke="#d1fa7d" stroke-width="4"/><circle cx="145" cy="145" r="6" fill="#d1fa7d"/></g>
+<text class="axisText" x="35" y="178">0</text><text class="axisText" x="145" y="178">50</text><text class="axisText" x="255" y="178">100</text><text class="axisText" x="321" y="178">130</text>
+<text class="lime" x="180" y="215">Counted presses · time (ms)</text>
+</g></svg>
+<div role="status" class="readout" id="summary"><strong>One point at 50 ms</strong>The LOW at 10 ms ends too soon. The LOW starting at 30 ms lasts through the check at 50 ms.</div>
+<figcaption>H means HIGH and L means LOW. The switch starts released. This invented trace stays HIGH after 100 ms. If the reading changes exactly at the deadline, this sketch processes the new reading first.</figcaption>
+</figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>At 70 ms of filtering I get nothing. Wasn’t it down for exactly 70 ms?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Start at 30 and count forward. At 100 the new reading is already HIGH. Try 60 instead. That gives us a LOW at 90 ms.</div></div>
+<p>A longer filter can suppress more chatter, but it also delays the score. Filtering the release means two quick taps may merge if the gap between them is too short. No debounce setting can recover a tap the loop never sampled.</p>
+<h2 id="code">Try a quiz counter on an Uno R3</h2>
+<p>With the board unplugged, connect a normally open button between D2 and GND. Use two terminals that connect only when pressed. The sketch enables the internal pull-up. Upload it, open Serial Monitor at 9600 baud and start with the button released.</p>
+<details><summary>Show the full Arduino sketch</summary>
+<pre><code>const byte keyPin = 2;
+const unsigned long settle = 20;
+const unsigned long blink = 500;
+
+int raw = HIGH;
+int stable = HIGH;
+bool lit = false;
+unsigned long changed = 0;
+unsigned long toggled = 0;
+unsigned long taps = 0;
+
+void setup() {
+  pinMode(keyPin, INPUT_PULLUP);
+  pinMode(LED_BUILTIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  unsigned long now = millis();
+  int level = digitalRead(keyPin);
+
+  if (level != raw) {
+    raw = level;
+    changed = now;
+  }
+  if (raw != stable &amp;&amp;
+      now - changed &gt;= settle) {
+    stable = raw;
+    if (stable == LOW) {
+      Serial.println(++taps);
+    }
+  }
+
+  if (now - toggled &gt;= blink) {
+    toggled = now;
+    lit = !lit;
+    digitalWrite(LED_BUILTIN, lit);
+  }
+}
+</code></pre>
+<p>The timing values are examples. This sketch checks the button every trip through the loop. The 20 ms setting is the debounce time, separate from the read interval in the first diagram.</p></details>
+<ol class="tips"><li><strong>Hold the button.</strong> Expect one new number while the LED keeps changing every half second or so. Release fully and press again to count another point.</li>
+<li><strong>Still missing taps?</strong> Look for long waits anywhere in the loop. Check the largest gap between reads during the busiest part of your program.</li>
+<li><strong>Getting extra points?</strong> Check the input wiring first. Then tune the stable time against your actual switch and the shortest tap and release you want to accept.</li></ol>
+<section class="quiz"><div class="eyeline">Bench check</div><h2>Will replacing delay(500) with five back-to-back delay(100) calls catch more taps if you never read the pin between them?</h2>
+<div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
+<p id="feedback" role="status">No. The sketch still goes roughly half a second without reading the button. Put a check inside that gap.</p></section>
+<p>Keep exploring · <a href="./arduino-button-floating-input.html">Why an untouched button can report a press</a> · <a href="./arduino-millis-rollover.html">Why subtracting times works across rollover</a></p>
+</article></main>
+<footer><b>Sources and bench notes</b>
+<p>Arduino Forum readers asked about <a href="https://forum.arduino.cc/t/detecting-button-press-inside-loop-with-delay/1213411">timing a tap around a sensor delay</a> and <a href="https://forum.arduino.cc/t/im-trying-to-activate-different-led-flashing-modes-via-a-push-button/1045754">switching LED patterns</a>. See Arduino’s <a href="https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/">Blink Without Delay</a>, <a href="https://docs.arduino.cc/language-reference/en/functions/time/millis/">millis() reference</a>, <a href="https://docs.arduino.cc/built-in-examples/digital/Debounce/">Debounce</a> and <a href="https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/">InputPullupSerial</a>.</p>
+<p>AI assisted with research, writing, diagrams and code. Pip and Dot are fictional. The timing traces are illustrative. The sketch logic was checked with simulated pin readings and a simulated clock. It hasn’t been tested on a physical Uno.</p>
+<a href="../#posts">Browse all posts ↑</a></footer>
+<script>(()=>{
+ const el=id=>document.getElementById(id)
+ const notes=[
+ 'The sketch sees a released button and starts its 500 ms wait.',
+ 'The player presses. D2 goes LOW. The sketch is still inside delay().',
+ 'The player releases after 80 ms. D2 returns HIGH before the next read.',
+ 'The sketch reads HIGH again. It has no stored LOW to examine.',
+ 'HIGH followed by HIGH. The two readings look exactly like an untouched button.'
+ ]
+ let i=0,timer=null
+ function draw(){
+   el('token').style.transform='translateY('+(60*i)+'px)'
+   notes.forEach((_,j)=>el('node'+j).classList.toggle('active',i===j))
+   el('status').textContent=(i+1)+' / 5 · '+notes[i]
+   el('next').textContent=i===4?'Start over':'Next step'
+   el('play').textContent=timer?'Pause':i===4?'Replay':i?'Resume':'Play'
+ }
+ function stop(){clearInterval(timer);timer=null}
+ el('play').onclick=()=>{
+   if(timer)stop()
+   else{
+     if(i===4)i=0
+     timer=setInterval(()=>{i++;if(i===4)stop();draw()},2500)
+   }
+   draw()
+ }
+ el('reset').onclick=()=>{stop();i=0;draw()}
+ el('next').onclick=()=>{stop();i=(i+1)%5;draw()}
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{stop();draw()})
+ function select(ids,active){
+   ids.forEach(id=>el(id).setAttribute('aria-pressed',String(id===active)))
+ }
+ const put=(id,s)=>el(id).textContent=s
+ function report(id,title,body){
+   const heading=document.createElement('strong')
+   heading.textContent=title
+   el(id).replaceChildren(heading,body)
+ }
+ const attr=(id,obj)=>Object.entries(obj).forEach(([key,value])=>el(id).setAttribute(key,value))
+ function markers(id,times,x,y,events=false){
+   const group=el(id)
+   group.replaceChildren()
+   function add(tag,options){
+     const node=document.createElementNS('http://www.w3.org/2000/svg',tag)
+     for(const [k,v] of Object.entries(options))node.setAttribute(k,v)
+     group.append(node)
+   }
+   for(const t of times){
+     add('path',{d:'M'+x(t)+' '+(y-12)+'v24',stroke:events?'#d1fa7d':'#ffb4d1','stroke-width':3})
+     if(events)add('circle',{cx:x(t),cy:y,r:6,fill:'#d1fa7d'})
+   }
+ }
+ const start=el('start')
+ function move(){
+   const a=Number(start.value),b=a+80
+   function hits(gap){
+     const times=[]
+     for(let t=0;t<=600;t+=gap)if(t>=a&&t<b)times.push(t)
+     return times
+   }
+   const slow=hits(500),fast=hits(20)
+   put('when',a+' ms')
+   put('interval','Pressed '+a+'–'+b+' ms')
+   attr('band',{x:30+a/2})
+   markers('slow',slow,t=>30+t/2,79)
+   markers('fast',fast,t=>30+t/2,183)
+   put('slowLabel',slow.length?'Caught at 500 ms':'Missed')
+   report('result',slow.length?'Both loops see it.':'Slow loop misses it. Fast loop sees it.',(slow.length?'Slow loop reads LOW at 500 ms. ':'Slow loop reads HIGH twice. ')+'Fast loop reads LOW at '+fast.slice(0,3).join(', ')+' and '+fast[3]+' ms.')
+ }
+ start.oninput=move
+ el('early').onclick=()=>{start.value=120;move()}
+ el('late').onclick=()=>{start.value=460;move()}
+ move()
+ const wait=el('wait')
+ function tune(){
+   const w=Number(wait.value),points=[]
+   let stable=false,raw=false,changed=0
+   for(let t=0;t<=200;t+=10){
+     const level=t===10||t>=30&&t<100
+     if(raw!==level){raw=level;changed=t}
+     if(raw!==stable&&t-changed>=w){
+       stable=raw
+       if(stable)points.push(t)
+     }
+   }
+   put('hold',w+' ms')
+   markers('events',points,t=>35+t*2.2,145,true)
+   if(!w)report('summary','Two points at 10 and 30 ms','The brief HIGH between the two LOW runs is accepted as a release. One tap scores twice.')
+   else if(points.length)report('summary','One point at '+points[0]+' ms','The LOW at 10 ms ends too soon. The LOW starting at 30 ms lasts through the check at '+points[0]+' ms.')
+   else report('summary','No points','At '+(30+w)+' ms the button would need to still read LOW. The sketch already sees HIGH at 100 ms.')
+ }
+ wait.oninput=tune
+ for(const [id,ms] of [['none',0],['normal',20],['long',80]])el(id).onclick=()=>{wait.value=ms;tune()}
+ tune()
+ const answer=el('feedback').textContent.slice(4)
+ put('feedback','')
+ for(const id of ['yes','no'])el(id).onclick=()=>{
+   select(['yes','no'],id)
+   put('feedback',(id==='no'?'Exactly. ':'Try counting the reads. ')+answer)
+ }
+ draw()
+ document.querySelectorAll('.js').forEach(e=>e.hidden=false)
+})()
+</script></body></html>
