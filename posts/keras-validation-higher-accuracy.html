@@ -282,7 +282,7 @@ print(train, val)</code></pre>
 <section class="quiz"><div class="eyeline">Bench check</div><h2>If validation beats training for one epoch, does that prove the model saw the validation photos early?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. The sorter scored higher on validation without seeing those eight photos during training. Check the split separately.</p></section>
-<p>Keep exploring · <a href="./keras-validation-one-class.html">Why Keras might validate on just one fruit</a> · <a href="./ai-accuracy-loss-both-rise.html">How accuracy and loss can both rise</a> · <a href="./pytorch-dropout-same-photo.html">Why dropout changes a prediction</a></p>
+<p>Keep exploring · <a href="./ai-batch-accuracy.html">Why did my AI score 50% with 8 out of 10 answers right?</a> · <a href="./keras-validation-one-class.html">Why Keras might validate on just one fruit</a> · <a href="./ai-accuracy-loss-both-rise.html">How accuracy and loss can both rise</a> · <a href="./pytorch-dropout-same-photo.html">Why dropout changes a prediction</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Two Stack Overflow questions inspired this exercise. One asks about <a href="https://stackoverflow.com/questions/45135551/validation-accuracy-is-always-greater-than-training-accuracy-in-keras">higher validation accuracy</a>. The other asks why <a href="https://stackoverflow.com/questions/56991909/how-is-the-keras-accuracy-showed-in-progress-bar-calculated-from-which-inputs-i">evaluating the training set again gives a different score</a>. The Keras documentation and implementation are linked above.</p>
