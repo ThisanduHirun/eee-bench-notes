@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why is my neural network’s loss stuck at 2.3026? | EEE Bench Notes</title>
+<meta name="description" content="See why ten classes give a familiar cross-entropy loss, build two predictions with the same average and test when training signals cancel.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.lab .readout{background:#0c1121;border-radius:12px;padding:14px;font-variant-numeric:tabular-nums;min-height:5em;margin:14px 0}
+.readout strong,.lime{color:var(--lime)}.pink{color:var(--pink)}
+.lab .eyeline{font-size:13px;letter-spacing:.08em;font-weight:bold;color:var(--blue);text-transform:uppercase}
+.photos img{height:auto}
+:root{--lilac:#c7b5ff}
+.lab svg text{font:700 16px system-ui}
+.lab .readout{font-size:16px}
+.lab input:focus-visible{outline-offset:1px}
+
+.lab > svg{max-width:540px}
+.lab svg text{font:700 18px system-ui;fill:var(--ink)}
+.lab svg .rose{fill:var(--pink)}
+.lab .modes,.lab .actions{justify-content:center}
+.lab input,button{min-height:44px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.lab .readout{min-height:6em}
+.readout strong{display:block;font-size:19px;margin-bottom:4px}
+.lab label{font-weight:bold}
+.lab output{color:var(--pink);font-weight:bold}
+details{padding:14px 18px;background:var(--card);border-radius:14px}
+summary{cursor:pointer;font-weight:bold}
+@media(prefers-reduced-motion:reduce){#play{display:none}}
+.credit{display:block;font-size:14px;line-height:1.5;margin-top:8px;color:var(--faint)}
+.lab button{flex:auto}
+.lab .readout{min-height:6em}
+.photos img{height:255px;object-fit:contain;background:#101629}
+.lab .modes [aria-pressed=true]{background:var(--lime);color:#101629}
+.lab .readout strong{line-height:1.35}
+.lab > svg{max-width:480px}
+.lab svg .green{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .minor{font-size:16px;fill:var(--faint)}
+.lab .actions button,.lab .modes button{padding:10px;min-width:76px}
+.lab svg .lime{fill:var(--lime)}
+.lab svg .pink{fill:var(--pink)}
+.lab input{width:100%;accent-color:var(--pink)}
+.lab svg text{font-size:19px}
+@media(max-width:520px){.lab button{font-size:14px}.photos img{height:auto;max-height:300px}}
+.jump a{padding:7px 0}
+.chat:not(.right) .say.speech:before{border-radius:0;transform:rotate(45deg);left:-6px;background:#21293f}
+.chat .say.speech:after{display:none}
+.lab .readout{min-height:5em}
+.lab .actions button,.lab .modes button{min-width:65px}
+.lab .line{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.lab .modes button{padding:10px 8px}
+.lab .modes button:hover{outline:2px solid #b7c7fa}.lab .modes [aria-pressed=true]{background:var(--lilac)}.lab svg .mark{font-size:17px}.lab .readout{min-height:5em}.photos img{height:auto}.lab svg .dot{fill:#ffa8c5;fill-opacity:.64}.lab svg .target{stroke:#d1fa7d;stroke-width:2;fill:none;stroke-dasharray:4 3}.lab .line{margin-top:4px}.lab svg .state{font-size:18px;fill:#0e1120}
+#status{min-height:6.5em}
+.lab svg #token{transition:transform .65s ease}
+.lab svg .active rect{stroke:var(--lime);stroke-width:3}
+.lab svg .active text{fill:var(--lime)}
+.lab .readout{line-height:1.5;min-height:6em}
+.lab svg .axis{font-size:17px;fill:#dbe3ff}
+.lab .line output{font-size:16px}
+.lab .readout strong{display:block;font-size:19px;line-height:1.35;margin-bottom:6px}
+.lab .line{margin:15px 0 0}
+.lab .line b{font-size:16px}
+.lab svg .label{font-size:18px;fill:var(--faint)}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .green{fill:var(--lime)}
+.lab .modes button{min-height:46px}
+.lab .modes button{min-width:49px}.lab .modes{gap:7px}
+.lab .readout{font-variant-numeric:tabular-nums;min-height:5.4em}
+.lab .line{align-items:center}
+
+
+
+.lab input[type=range]{height:44px}
+summary{min-height:44px}
+.lab .modes button{flex:1}
+.lab .modes button[aria-pressed=true]{color:#101629}
+.lab svg .key{font-size:17px}
+.lab svg .measure{font-size:19px}
+.lab .readout{min-height:6em}
+.lab svg .linework{stroke-linejoin:round;stroke-linecap:round;fill:none}
+.lab svg .muted{fill:var(--faint);font-size:16px}
+@media(max-width:510px){#status{min-height:8em}.lab .modes button{font-size:14px}}
+
+.lab .modes{margin:8px 0 16px}
+.lab .modes button{flex:1;min-width:48px;padding:9px 5px;line-height:1.5}
+.lab .modes button[aria-pressed=true]{color:#101426;background:#c2b3ff}
+.lab svg .minor{font-size:16px;fill:#d1d8f1}
+.lab svg .screenText{font-size:19px;fill:#0d1423}
+.lab .readout,#verdict{font-weight:400;min-height:7em}
+
+h3,h1{overflow-wrap:anywhere}code{overflow-wrap:anywhere;color:#e1dcff}
+pre{background:#0c1122;padding:16px;border-radius:12px;white-space:pre-wrap;font-size:clamp(13px,3vw,16px);line-height:1.65}
+.lab .modes button{flex-basis:94px}
+.lab .modes{flex-wrap:wrap}
+.lab .readout{min-height:6em}
+.track{height:18px;background:#394261;border-radius:5px;margin:5px 0 13px}
+.track div{height:100%;border-radius:5px;background:var(--lime)}
+.track div{height:100%;background:#d1fa7d;border-radius:5px}
+#bbar{background:#ffa8c5}
+#bins,#votes{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:16px 0}
+#bins i{height:25px;background:#bcaaff;border-radius:4px}
+#bins i:first-child{background:#d1fa7d}
+#votes span{font:bold 15px/34px monospace;text-align:center;border-radius:5px;background:#ffa8c5;color:#101629}
+#votes .against{background:#d1fa7d}
+.lab input{width:100%}
+#pair .modes button{flex-basis:90px}
+#lab .modes button{flex-basis:44px}
+.lab .line{flex-wrap:wrap}
+.lab .readout{min-height:7em}
+#pair .readout{min-height:8em}
+</style>
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+<div class="kicker">Neural networks &nbsp; / &nbsp; With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-27">27 Dec 2026</time> · 6 min read · Beginner</div>
+<h1>Why is my neural network’s loss <em>stuck at 2.3026?</em></h1>
+<p class="intro">If your model splits its prediction evenly among ten labels, its cross-entropy loss is about 2.3026. That’s a useful starting point. If the average stays there, check whether the predictions are actually standing still.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>I changed the pictures, trained again and got the same four decimals. Is 2.3026 an error code?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try changing just the number of labels. I bet we can make it say 0.6931 without training anything.</div></div>
+<div class="jump"><a href="#lab">Change the labels</a><a href="#replay">Follow a photo</a><a href="#pair">Hide a change</a><a href="#batch">Test a batch</a></div>
+<h2>Ten drawers on the bench</h2>
+<p>Imagine a camera helping you put loose parts away. Each photograph has one correct drawer. The model gives each drawer a share of 100%. For now, suppose it sees no reason to favour any one of them.</p>
+<div class="photos" id="photos">
+<figure class="hardware"><img src="../assets/rgb-5mm-oomlout.jpg" width="1731" height="1154" loading="lazy" alt="A frosted 5 mm RGB LED with four long metal leads of different lengths."><figcaption><b>A · LED.</b> The frosted dome sits above four long leads. We want the LED drawer to get the biggest share.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:RGB_LED.jpg">RGB LED</a> · oomlout · Wikimedia Commons · original photo, unchanged · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/oomlout-tactile.jpg" width="960" height="640" loading="lazy" alt="A four-legged tactile switch with a round black plunger on top of a square metal cover."><figcaption><b>B · Button.</b> Four legs again, but look at the square body and black plunger. Counting legs alone would lose that distinction.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:BUTA-06-X-STAN-01.jpg">BUTA-06-X-STAN-01</a> · oomlout · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a></span></figcaption></figure>
+</div>
+<p>How do we give the model credit for getting closer, even before the right drawer wins? One way is to charge a penalty based on the share it gave the correct label. The smaller that share, the bigger the penalty.</p>
+<figure class="lab" id="lab">
+<div class="eyeline">01 · Equal predictions</div>
+<h2>What if there are only two drawers?</h2>
+<p>Pick a class count. Each tile is one equally likely label. The first tile, in lime, is the correct one.</p>
+<div class="modes js" role="group" aria-label="Number of classes" hidden><button id="k2">2</button><button id="k5">5</button><button id="k10">10</button><button id="k20">20</button></div>
+<div id="bins" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div id="baseline" role="status" class="readout"><strong>10 labels · 10% each</strong>−ln(0.10) = 2.3026 loss per photo.</div>
+<figcaption>Illustrative probabilities throughout. The photographs supply the labels. No model was run on them.</figcaption>
+</figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>Two drawers gave me 0.6931. Did I just build a better classifier?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>You made the question easier. Both models still divide everything equally.</div></div>
+<h2>Where the odd number comes from</h2>
+<p>The <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.CrossEntropyLoss.html">cross-entropy formula</a> for one correct label takes the negative natural logarithm of its probability. You can try it on a calculator. Enter 0.1, press <b>ln</b>, then flip the sign.</p>
+<p>That logarithm has a handy property. Cutting the correct share in half always adds about 0.6931 to the loss. Going from 50% to 25% costs just as much as falling from 10% to 5%.</p>
+<figure class="lab" id="replay">
+<div class="eyeline">02 · One ten-drawer example</div>
+<h2>Follow the LED photo</h2>
+<svg viewBox="0 0 360 306" role="img" aria-label="Ten equal scores become ten equal shares. Select the LED share of 10 percent and take its negative natural logarithm.">
+<path d="M25 31V271" stroke="#607096" stroke-width="2" stroke-dasharray="4 5"/><path d="M197 53v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 113v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 173v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><path d="M197 233v15l-5-5m5 5 5-5" stroke="#a6c4ff" stroke-width="2" fill="none"/><g id="node0"><rect x="52" y="10" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="38" text-anchor="middle">Read ten raw scores</text></g><g id="node1"><rect x="52" y="70" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="98" text-anchor="middle">Turn scores into shares</text></g><g id="node2"><rect x="52" y="130" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="158" text-anchor="middle">Find the LED label</text></g><g id="node3"><rect x="52" y="190" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="218" text-anchor="middle">Read its share</text></g><g id="node4"><rect x="52" y="250" width="290" height="43" rx="11" fill="#232e4c" stroke="#536384"/><text x="197" y="278" text-anchor="middle">Calculate the loss</text></g>
+<g id="token" style="transform:translateY(0px)"><circle cx="25" cy="31" r="11" fill="#d1fa7d"/><path d="M22 26l6 5-6 5" stroke="#101629" stroke-width="3" fill="none"/></g></svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="next">Next step</button><button id="reset">Reset</button></div>
+<div id="status" class="readout" role="status">Ten equal scores give the LED 10%. Its loss is −ln(0.1), about 2.3026.</div>
+<figcaption>Fixed ten-class replay. We use one correct label per photo, equal example weights and mean loss, without label smoothing or extra penalties.</figcaption>
+</figure>
+<p>New networks can start with similar scores, so their first loss may be near this number. Randomly initialized scores can also differ. Use <strong>ln(number of classes)</strong> as the equal-share baseline.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>Then a flat graph means it gave every drawer 10% every time.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Let’s try to fool the graph. Give the LED a better score and make the button harder to find.</div></div>
+<figure class="lab" id="pair">
+<div class="eyeline">03 · Two photos, one average</div>
+<h2>Can you move both bars without moving the loss?</h2>
+<p>Start with equal shares, then try the split. With the average locked, the button’s share falls as the LED’s rises.</p>
+<div class="js" hidden>
+<div class="modes"><button id="equal">Equal shares</button><button id="split">Try 50% / 2%</button></div>
+<label for="led">A · LED probability</label><input id="led" type="range" min="10" max="90" step="5" value="10">
+<div class="modes" role="group" aria-label="How the button probability changes"><button id="locked">Lock average</button><button id="hold">Fix B at 10%</button></div></div>
+<div id="atext">A · LED 10% · loss 2.3026</div><div class="track"><div id="abar" style="width:10%"></div></div>
+<div id="btext">B · Button 10% · loss 2.3026</div><div class="track"><div id="bbar" style="width:10%"></div></div>
+<div id="result" class="readout" role="status"><strong>Mean loss · 2.3026</strong>At 50% and 2%, the individual losses become 0.6931 and 3.9120. The mean still rounds to 2.3026.</div>
+<figcaption>Each bar runs from 0 to 100% and shows the correct label on a different photo. The nine other drawers share the remainder equally on each photo. Calculations use unrounded values.</figcaption>
+</figure>
+<p>At 50%, the LED wins outright. At 2%, the button loses to every other drawer. Yet the average looks exactly like two ten-way ties. Try <b>Fix B at 10%</b> with A at 50% to see the improvement that B’s drop had hidden.</p>
+<details><summary>Why does the lock work?</summary><p>Multiply the two correct-label probabilities. Both 0.1 × 0.1 and 0.5 × 0.02 give 0.01. Adding logs is the same as taking the log of the product. The mean loss is therefore −ln(0.01) ÷ 2 in both cases. The lock sets B to 0.01 divided by A.</p></details>
+<h2>What if all the predictions really are tied?</h2>
+<p>There’s a second place where averaging can hide information. Imagine the network has reduced every photo to <strong>the same list of features</strong>. The final layer gets identical inputs even though the labels differ.</p>
+<p>Consider the LED’s bias, a number added to its raw score on every photo. At a ten-way tie, an LED example pushes that score up. Each other example pushes it down a little. What happens when you put them together?</p>
+<figure class="lab" id="batch">
+<div class="eyeline">04 · One bias update</div>
+<h2>Can nine small pushes cancel a big one?</h2>
+<div class="modes js" role="group" aria-label="Batch composition" hidden><button id="one">1 LED</button><button id="two">2 LEDs</button><button id="zero">No LEDs</button></div>
+<div id="votes" aria-hidden="true"><span class="against">L</span><span>·</span><span>·</span><span>·</span><span>·</span><span>·</span><span>·</span><span>·</span><span>·</span><span>·</span></div>
+<p>L = LED, +0.9 each<br>· = other label, −0.1 each</p>
+<div id="bias" role="status" class="readout"><strong>Average push · 0.00</strong>One LED and nine others cancel. Two LEDs and eight others would give +0.10.</div>
+<figcaption>Ten examples, each initially giving the LED 10%. “Push” means the negative gradient for this bias before multiplying by the learning rate. Each choice starts from the same tie.</figcaption>
+</figure>
+<details><summary>Check the direction</summary><p>For this <a href="https://cs231n.github.io/neural-networks-case-study/">softmax classifier</a>, subtract the LED probability from the target, which is 1 for an LED and 0 otherwise. Average those differences for plain gradient descent. With two LEDs, (2 × 0.9 − 8 × 0.1) ÷ 10 = +0.10.</p></details>
+<p>With one example of each class, every bias cancels at the tie. If the features are identical too, the final linear layer’s weight gradients cancel because each push multiplies the same features. With distinct features, weights can still learn even when the bias stays put.</p>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>So checking one bias could make a working network look frozen.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Keep the photos fixed. Look at their scores separately before and after an update.</div></div>
+<h2>Three checks before a long training run</h2>
+<div class="checks">
+<p><strong>1. Open the batch.</strong> Match a few processed images to their label names. Can you still see the dome and the plunger? Check that different inputs reach the model.</p>
+<p><strong>2. Read one loss per photo.</strong> In PyTorch, pass raw scores (logits) to <a href="https://docs.pytorch.org/docs/2.16/generated/torch.nn.functional.cross_entropy.html">cross_entropy</a>. With one integer label per row, try this inside your training code.</p></div>
+<pre><code>import torch.nn.functional as F
+
+losses = F.cross_entropy(
+    logits, labels, reduction="none"
+)
+print(losses.detach().cpu())
+loss = losses.mean()</code></pre>
+<p>Use that scalar mean for your usual backward step. A few rows are enough for inspection. Logging every photo in a big run gets expensive.</p>
+<p><strong>3. Try to memorize a tiny, fixed set.</strong> Use distinct, correctly labelled examples, turn off random image changes and check that trainable weights actually change after the optimizer step. If a capable model can’t fit those examples, investigate the data and update code first. Passing this <a href="https://cs231n.github.io/neural-networks-3/">sanity check</a> still leaves a separate question. Will it recognize a new part?</p>
+<section class="quiz"><div class="eyeline">Bench check</div><h2>Does a mean loss of 2.3026 prove the model gives every drawer 10%?</h2>
+<div id="answers" class="js" hidden><button id="yes">Yes</button><button id="no">No</button></div>
+<p id="feedback" role="status">No. The LED and button can get 50% and 2% and produce the same mean as two equal splits.</p></section>
+<p>Next · <a href="./ai-accuracy-loss-both-rise.html">How accuracy and loss can rise together</a> · <a href="./ai-double-softmax.html">What happens if you apply softmax twice?</a></p>
+</article></main>
+<footer><b>Sources and bench notes</b><p>PyTorch forum readers reported <a href="https://discuss.pytorch.org/t/constant-loss-log-1-10/43850">loss near 2.30</a> and <a href="https://discuss.pytorch.org/t/constant-loss-after-each-epoch/43116">a persistent 2.3036</a>. These examples illustrate the symptom. Identifying a particular training bug takes more than that number.</p>
+<p>AI assisted with research, writing, diagrams, code and testing. Pip and Dot are fictional. The calculations are teaching examples. Photo credits and licences appear with the images.</p><a href="../#posts">Browse all posts ↑</a></footer>
+<script>(()=>{
+ const el=id=>document.getElementById(id)
+ const notes=[
+ 'The network gives each drawer a raw score called a logit. Suppose all ten scores are zero.',
+ 'Softmax turns the scores into probabilities adding up to 100%. Equal scores split the total evenly.',
+ 'The training label tells us to look at the LED drawer, even if another drawer ties it.',
+ 'The LED gets one share out of ten. Write that probability as 0.1.',
+ 'The loss is −ln(0.1) ≈ 2.3026. This is a penalty for one photo, not an error percentage.'
+ ]
+ let i=0,timer=null
+ function draw(){
+   el('token').style.transform='translateY('+(60*i)+'px)'
+   notes.forEach((_,j)=>el('node'+j).classList.toggle('active',i===j))
+   el('status').textContent=(i+1)+' / 5 · '+notes[i]
+   el('next').textContent=i===4?'Start over':'Next step'
+   el('play').textContent=timer?'Pause':i===4?'Replay':i?'Resume':'Play'
+ }
+ function stop(){clearInterval(timer);timer=null}
+ el('play').onclick=()=>{
+   if(timer)stop()
+   else{
+     if(i===4)i=0
+     timer=setInterval(()=>{i++;if(i===4)stop();draw()},2500)
+   }
+   draw()
+ }
+ el('reset').onclick=()=>{stop();i=0;draw()}
+ el('next').onclick=()=>{stop();i=(i+1)%5;draw()}
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{stop();draw()})
+ function select(ids,active){
+   ids.forEach(id=>el(id).setAttribute('aria-pressed',String(id===active)))
+ }
+ const put=(id,s)=>el(id).textContent=s
+ function report(id,title,body){
+   const heading=document.createElement('strong')
+   heading.textContent=title
+   el(id).replaceChildren(heading,body)
+ }
+ const attr=(id,obj)=>Object.entries(obj).forEach(([key,value])=>el(id).setAttribute(key,value))
+ const classes=[2,5,10,20]
+ function classify(k){
+   select(classes.map(n=>'k'+n),'k'+k)
+   el('bins').replaceChildren(...Array.from({length:k},()=>document.createElement('i')))
+   el('bins').style.gridTemplateColumns='repeat('+Math.min(k,10)+',1fr)'
+   report('baseline',k+' labels · '+100/k+'% each','−ln('+(1/k).toFixed(2)+') = '+Math.log(k).toFixed(4)+' loss per photo.')
+ }
+ classes.forEach(k=>el('k'+k).onclick=()=>classify(k))
+ let pinned=true
+ const pct=p=>Number((100*p).toFixed(2))+'%'
+ function pair(){
+   const a=Number(el('led').value)/100,b=pinned ? .01/a : .1
+   const mean=-(Math.log(a)+Math.log(b))/2
+   attr('led',{'aria-valuetext':pct(a)})
+   select(['locked','hold'],pinned?'locked':'hold')
+   for(const [id,name,p] of [['a','A · LED',a],['b','B · Button',b]]){
+     put(id+'text',name+' '+pct(p)+' · loss '+(-Math.log(p)).toFixed(4))
+     el(id+'bar').style.width=pct(p)
+   }
+   report('result','Mean loss · '+mean.toFixed(4),
+     a===.1?'Both photos have ten tied labels. Try the split preset.':
+     pinned?'The LED wins and the button comes last. The two loss changes cancel.':'The LED wins and the button stays tied. The mean falls below the baseline.')
+ }
+ for(const [id,n] of [['equal',10],['split',50]])el(id).onclick=()=>{el('led').value=n;pinned=true;pair()}
+ el('led').oninput=pair
+ for(const id of ['locked','hold'])el(id).onclick=()=>{pinned=id==='locked';pair()}
+ const counts=['zero','one','two']
+ function batch(k){
+   select(counts,counts[k])
+   const change=(k-1)/10
+   el('votes').replaceChildren()
+   for(let i=0;i<10;i++){
+     const chip=document.createElement('span')
+     chip.textContent=i<k?'L':'·'
+     chip.classList.toggle('against',i<k)
+     el('votes').append(chip)
+   }
+   report('bias','Average push · '+(change>0?'+':'')+change.toFixed(2),
+     ['Ten other labels pull the LED score down.','One LED and nine others cancel. The bias stays put.','Two LEDs outweigh eight other labels. The bias rises.'][k])
+ }
+ counts.forEach((id,k)=>el(id).onclick=()=>batch(k))
+ const answer=el('feedback').textContent.slice(4)
+ put('feedback','')
+ for(const id of ['yes','no'])el(id).onclick=()=>{
+   select(['yes','no'],id)
+   put('feedback',(id==='no'?'Exactly. ':'Try the split preset. ')+answer)
+ }
+ draw()
+ document.querySelectorAll('#lab .js,#pair .js,#batch .js,#answers,#replay .js').forEach(e=>e.hidden=false)
+ classify(10);pair();batch(1)
+})()
+</script></body></html>
