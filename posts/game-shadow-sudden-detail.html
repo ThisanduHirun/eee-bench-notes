@@ -251,7 +251,7 @@ details p{overflow-wrap:anywhere}
 <li><strong>Change one setting.</strong> If the game exposes shadow distance, shorten it and retrace your steps. With a fixed grid, covering less ground can improve nearby detail. Distant shadows may fade sooner.</li>
 <li><strong>Building a scene?</strong> In <a href="https://dev.epicgames.com/documentation/unreal-engine/dynamic-scene-shadows?application_version=4.27">Unreal Engine 4.27’s cascaded shadow settings</a>, compare a zero Cascade Transition Fraction with a small positive value. Keep the same camera path and check the boundary and the time per frame.</li>
 </ul>
-<p>This explanation applies to games using cascaded maps for sunlight. For speckles that dance inside a soft shadow, see <a href="./ray-tracing-grainy-shadows.html">why ray-traced shadows look grainy</a>. For shadows that stay sharp while painted lines blur, try <a href="./game-blurry-road-lines.html">the road texture experiment</a>.</p>
+<p>This explanation applies to games using cascaded maps for sunlight. For speckles that dance inside a soft shadow, see <a href="./ray-tracing-grainy-shadows.html">why ray-traced shadows look grainy</a>. <a href="./game-floating-shadow.html">Why does a game shadow leave a gap under a fence?</a> For shadows that stay sharp while painted lines blur, try <a href="./game-blurry-road-lines.html">the road texture experiment</a>.</p>
 <section class="quiz"><div class="eyeline">Bench check</div><h2>If you double both the ground width and the number of texels per side, does each texel cover twice the width?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. Both numbers double, so the width per texel stays the same.</p></section>
