@@ -327,7 +327,7 @@ void loop() {
 <section class="quiz"><div class="eyeline">Bench check</div><h2>Will replacing delay(500) with five back-to-back delay(100) calls catch more taps if you never read the pin between them?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. The sketch still goes roughly half a second without reading the button. Put a check inside that gap.</p></section>
-<p>Keep exploring · <a href="./arduino-button-floating-input.html">Why an untouched button can report a press</a> · <a href="./arduino-millis-rollover.html">Why subtracting times works across rollover</a></p>
+<p>Keep exploring · <a href="./arduino-serial-print-slow-loop.html">Why does Serial.println() slow down my Arduino loop?</a> · <a href="./arduino-button-floating-input.html">Why an untouched button can report a press</a> · <a href="./arduino-millis-rollover.html">Why subtracting times works across rollover</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Arduino Forum readers asked about <a href="https://forum.arduino.cc/t/detecting-button-press-inside-loop-with-delay/1213411">timing a tap around a sensor delay</a> and <a href="https://forum.arduino.cc/t/im-trying-to-activate-different-led-flashing-modes-via-a-push-button/1045754">switching LED patterns</a>. See Arduino’s <a href="https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/">Blink Without Delay</a>, <a href="https://docs.arduino.cc/language-reference/en/functions/time/millis/">millis() reference</a>, <a href="https://docs.arduino.cc/built-in-examples/digital/Debounce/">Debounce</a> and <a href="https://docs.arduino.cc/built-in-examples/digital/InputPullupSerial/">InputPullupSerial</a>.</p>
