@@ -297,7 +297,7 @@ for t in (one, one.detach(), one.contiguous(), one.clone()):
 <section class="quiz"><div class="eyeline">Bench check</div><h2>If two tensors have the same shape and data type, must their saved files be the same size?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. One could be a view into a much bigger block. Compare their storage sizes before you save.</p></section>
-<p>Keep exploring · <a href="./pytorch-vram-still-full.html">Why GPU memory can stay full after deletion</a> · <a href="./ai-center-crop.html">What gets cut out of an AI model’s picture?</a></p>
+<p>Keep exploring · <a href="./pytorch-best-model-last-epoch.html">Why does PyTorch restore the last epoch instead of my best one?</a> · <a href="./pytorch-vram-still-full.html">Why GPU memory can stay full after deletion</a> · <a href="./ai-center-crop.html">What gets cut out of an AI model’s picture?</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Two PyTorch forum questions prompted this lesson, one about <a href="https://discuss.pytorch.org/t/large-disk-usage-for-some-torch-tensors-200mb-vs-4mb-with-same-shape-and-dtype/195893">different file sizes for identical shapes</a> and another about <a href="https://discuss.pytorch.org/t/pytorch-save-is-saving-more-than-asked-for-bug/113757">saving a slice of a larger tensor</a>. The examples use ordinary dense tensors and the default <a href="https://docs.pytorch.org/docs/2.16/notes/serialization.html">PyTorch archive format</a>.</p>
