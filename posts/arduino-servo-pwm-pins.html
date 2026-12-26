@@ -298,7 +298,7 @@ void loop() {
 <section class="quiz"><div class="eyeline">Bench check</div><h2>Will moving only the servo signal from D7 to D8 restore dimming on D10?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. The same library still uses Timer1 on this Uno. Move the LED to an available PWM pin on another timer.</p></section>
-<p>Keep exploring · <a href="./servo-write-90-creep.html">Why does my 360° servo keep spinning after write(90)?</a> · <a href="./arduino-pwm-analogread.html">Why can analogRead() see 0 or 1023 on a PWM pin?</a> · <a href="./arduino-millis-rollover.html">What happens when millis() rolls over?</a></p>
+<p>Keep exploring · <a href="./arduino-servo-read.html">Why does my Arduino read 120° with the servo unplugged?</a> · <a href="./servo-write-90-creep.html">Why does my 360° servo keep spinning after write(90)?</a> · <a href="./arduino-pwm-analogread.html">Why can analogRead() see 0 or 1023 on a PWM pin?</a> · <a href="./arduino-millis-rollover.html">What happens when millis() rolls over?</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Reader questions about <a href="https://forum.arduino.cc/t/issue-with-pwm-not-working-correctly-on-certain-pins/369560">RGB dimming on an Uno R3</a>, <a href="https://forum.arduino.cc/t/unstable-pwm-outputs-to-servos/1396546">a moving Halloween prop</a> and <a href="https://arduino.stackexchange.com/questions/53691/robot-car-speed-issue">a robot car’s speed control</a> inspired this lesson. The linked Arduino sources explain the timer conflict. Other faults can produce similar symptoms.</p>
