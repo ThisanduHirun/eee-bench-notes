@@ -289,7 +289,7 @@ code{overflow-wrap:anywhere}
 <section class="quiz"><div class="eyeline">Bench check</div><h2>Does a one-picture inbox guarantee a result less than 50 ms old if analysis takes 120 ms?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. Even a picture picked up immediately still spends 120 ms in analysis. To go below that, you need a faster way to process it.</p></section>
-<p>Keep exploring · <a href="./webcam-1080p-5fps.html">Why a 30 fps webcam can drop to 5 fps</a> · <a href="./obs-recording-stutter.html">Why a smooth game can produce a choppy recording</a></p>
+<p>Keep exploring · <a href="./robot-camera-position-jump.html">Why does my robot jump backwards on the map when the camera updates?</a> · <a href="./webcam-1080p-5fps.html">Why a 30 fps webcam can drop to 5 fps</a> · <a href="./obs-recording-stutter.html">Why a smooth game can produce a choppy recording</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Readers reported <a href="https://forum.opencv.org/t/videocapture-delayed-for-external-webcam/7272">delayed external webcam frames</a>, <a href="https://stackoverflow.com/questions/58293187/opencv-real-time-streaming-video-capture-is-slow-how-to-drop-frames-or-get-sync">a stream drifting behind real time</a> and <a href="https://stackoverflow.com/questions/45310718/opencv-python-how-to-get-latest-frame-from-the-live-video-stream-or-skip-old-on">an IP camera outpacing analysis</a>. The example isolates one queue. Real systems may also block, discard pictures or buffer elsewhere.</p>
