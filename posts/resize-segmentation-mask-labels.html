@@ -234,7 +234,7 @@ for out in (blend, copy):
 <li><b>Overlay the mask on the resized photo.</b> Check a narrow stem and a curved edge. If you flip or crop at random, share the same transformation with both grids.</li>
 <li><b>Ask what the numbers mean.</b> This rule applies to hard class labels. A continuous heatmap can have meaningful intermediate values.</li></ol>
 <section class="quiz"><h2>One last check</h2><p>If the resized mask contains no new IDs, does that prove every berry survived?</p><div class="js" hidden><button id="yes">Yes</button><button id="no">No</button></div><p id="feedback" role="status">No. Strip B disappears under nearest sampling without creating a new label.</p></section>
-<p>Keep exploring · <a href="./ai-center-crop.html">Where did the sides of my photo go?</a> · <a href="./opencv-red-hue-wrap.html">Why a red filter misses berries</a></p>
+<p>Keep exploring · <a href="./dice-vs-iou.html">Why does the same AI cutout score 80% Dice but only 66.7% IoU?</a> · <a href="./ai-center-crop.html">Where did the sides of my photo go?</a> · <a href="./opencv-red-hue-wrap.html">Why a red filter misses berries</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p><a href="https://albumentations.ai/docs/3-basic-usage/semantic-segmentation/">Albumentations on categorical masks</a> · <a href="https://github.com/opencv/opencv/blob/4.x/modules/imgproc/include/opencv2/imgproc.hpp#L2440-L2470">OpenCV resize declaration and defaults</a> · <a href="https://www.tensorflow.org/tutorials/images/segmentation">TensorFlow’s segmentation example</a></p>
