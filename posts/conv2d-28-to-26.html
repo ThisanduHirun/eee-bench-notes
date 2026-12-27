@@ -292,7 +292,7 @@ for mode in ("valid", "same"):
 <section class="quiz"><div class="eyeline">Bench check</div><h2>With Valid padding, does the top-left input pixel go unread in our first window?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. It contributes to the left column sum. The first window reads it while centred one square down and one square right.</p></section>
-<p>Keep exploring · <a href="./ai-checkerboard-upsampling.html">Why does AI add a checkerboard to smooth snow?</a> · <a href="./ai-center-crop.html">When cropping really does remove the sides</a> · <a href="./resize-segmentation-mask-labels.html">Why resizing a mask can add a class</a></p>
+<p>Keep exploring · <a href="./cnn-one-pixel-shift.html">Why can a one-pixel shift change an AI’s answer?</a> · <a href="./ai-checkerboard-upsampling.html">Why does AI add a checkerboard to smooth snow?</a> · <a href="./ai-center-crop.html">When cropping really does remove the sides</a> · <a href="./resize-segmentation-mask-labels.html">Why resizing a mask can add a class</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Readers on the PyTorch forums asked about <a href="https://discuss.pytorch.org/t/pytorch-basics-unable-to-understand-padding/82690">unexpected shrinkage</a> and <a href="https://discuss.pytorch.org/t/output-size-is-too-small-runtime-error/17300">layers running out of space</a>. The examples here use the <a href="https://keras.io/api/layers/convolution_layers/convolution2d/">Keras Conv2D API</a> and <a href="https://www.tensorflow.org/api_docs/python/tf/nn/convolution">TensorFlow output formulas</a>.</p>
