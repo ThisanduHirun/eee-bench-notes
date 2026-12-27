@@ -263,7 +263,7 @@ assert np.array_equal(safe, cv.add(img, step))</code></pre>
 <p>You add 30 to 250 using the two eight-bit arrays above, then convert the NumPy result to <code>int16</code>. Will it say 280?</p>
 <div class="js" id="answers" hidden><button id="yes" aria-pressed="false">Yes, there’s room</button><button id="no" aria-pressed="false">No, it’s 24</button></div>
 <p id="feedback" role="status">No. The addition stored 24 before the conversion. Widen first to keep 280.</p></section>
-<p><strong>Keep exploring</strong> · <a href="./opencv-matplotlib-blue-strawberries.html">Why red strawberries turn blue in Matplotlib</a> · <a href="./opencv-red-hue-wrap.html">Why a red filter misses some strawberries</a></p>
+<p><strong>Keep exploring</strong> · <a href="./opencv-crop-changes-original.html">Why did drawing on my OpenCV crop change the original photo?</a> · <a href="./opencv-matplotlib-blue-strawberries.html">Why red strawberries turn blue in Matplotlib</a> · <a href="./opencv-red-hue-wrap.html">Why a red filter misses some strawberries</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>OpenCV · <a href="https://github.com/opencv/opencv/blob/4.x/doc/py_tutorials/py_core/py_image_arithmetics/py_image_arithmetics.markdown">Image addition</a><br>NumPy · <a href="https://numpy.org/doc/stable/user/basics.types.html">Data types</a> · <a href="https://numpy.org/doc/stable/reference/arrays.promotion.html">Promotion and overflow</a> · <a href="https://numpy.org/doc/stable/reference/generated/numpy.clip.html">Clipping</a></p>
