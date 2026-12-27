@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why does my stepper return to the same number but miss the mark? | EEE Bench Notes</title>
+<meta name="description" content="Follow a camera slide as it reverses. See backlash, try a longer route and find the smallest detour that lines up a circuit board twice.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.chat:not(.right) .say.speech:before{border-radius:0;transform:rotate(45deg);left:-6px;background:#21293f}
+.chat .say.speech:after{display:none}
+.lab button{flex:1 1 85px;padding:10px 6px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.credit{display:block;margin-top:8px}
+.lab svg text{font:600 16px system-ui;text-anchor:middle;fill:#f5f7ff}
+.lab svg .label{fill:var(--lime)}
+@media(prefers-reduced-motion:reduce){#play{display:none}.chat .peek,.chat .flash{animation:none}}
+#status{min-height:5em}
+#feedback{min-height:4em}
+#rate{height:38px}
+
+.lab .actions button{flex-basis:68px}
+.lab .modes button{flex-basis:91px;padding:10px 5px}
+#readout{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap;font:700 16px/1.5 ui-monospace,monospace;margin-top:10px}
+#drive{color:var(--pink)}#cart{color:var(--lime)}
+#gap,#extra{height:38px}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .tiny{font-size:15px;fill:#d9e1f9}
+#status,#result{min-height:5em}
+.lab output{white-space:nowrap}
+.lab .row{gap:6px}
+#match .row{margin-top:16px}
+#match .modes button{flex-basis:70px}
+@media(max-width:440px){.lab button{font-size:14px}.lab .row{font-size:15px}#readout{font-size:14px}#status,#result{min-height:6em}}
+</style>
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+<div class="kicker">Robotics · With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-28">28 Dec 2026</time> · 5 min read · Beginner</div>
+<h1>Why does my stepper return to the <em>same number</em> but miss the mark?</h1>
+<p class="intro">When a motor reverses, it can turn a little before the part it drives starts moving. That free play is called <strong>backlash</strong>, and it can leave a camera off target even when the motor completes every step.</p>
+<div class="jump"><a href="#lab">Reverse the drive</a><a href="#match">Try a detour</a><a href="#test">Read the clues</a><a href="#fix">Compare fixes</a></div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>My inspection camera found the gold dot on the circuit board. I sent it to the next dot and back. Now the crosshair is beside the first dot.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Did you come back to the dot from the same side?</div></div>
+<p>Picture a tiny camera on a sliding platform called a <b>carriage</b>. A stepper motor turns a threaded rod called a <b>lead screw</b>. A nut attached to the carriage can slide along the rod but can’t spin with it. That turns rotation into straight travel.</p>
+<p>The controller in this example counts commanded steps and converts them to millimetres. It has no separate ruler on the carriage. For our first visit, we move right until the camera lines up with the dot. We call that position <b>10.00 mm</b>.</p>
+<figure class="lab" id="lab"><div class="eyeline">01 · A loose connection</div>
+<h2>Which part moves first on the way back?</h2>
+<p>Imagine a pencil in a wide slot cut into a piece of card. Push right, then reverse. The pink pin acts like the pencil. The lime pointer moves with the card. Start with the pin touching the right wall. The free travel between walls is 0.20 mm.</p>
+<div class="modes js" role="group" aria-label="Return route" hidden><button id="direct" aria-pressed="true">Straight back</button><button id="detour" aria-pressed="false">Go past first</button></div>
+<svg id="rail" viewBox="0 0 360 234" role="img" aria-label="The drive is back at 10.00 mm but the pointer is at 10.20 mm, right of the gold target.">
+<text x="87" y="28" class="pink">Pin · drive</text><text x="250" y="28" class="label">Pointer · carriage</text>
+<path d="M18 85H342" stroke="#485877" stroke-width="13" stroke-linecap="round"/>
+<path d="M144 42V193" stroke="#ffdc86" stroke-width="2" stroke-dasharray="5 5"/>
+<g id="bodySlide" transform="translate(192 0)">
+<rect x="-68" y="54" width="88" height="62" rx="10" fill="#c2b3ff"/>
+<rect x="-56" y="72" width="64" height="26" fill="#101629"/>
+<path d="M0 116V140" stroke="#d1fa7d" stroke-width="5"/><path d="M-10 138H10L0 154Z" fill="#d1fa7d"/>
+</g>
+<circle cx="144" cy="85" id="pin" r="8" fill="#ffa8c5"/>
+<rect x="16" y="158" width="328" height="34" rx="7" fill="#15524b"/>
+<path d="M16 182H76L85 173H144M344 167H253L241 179H216" fill="none" stroke="#5caa91" stroke-width="3"/>
+<circle cx="144" cy="175" r="9" fill="#ffdc86"/>
+<path d="M72 192v7M144 192v7M192 192v7M288 192v7" stroke="#bdc6df" stroke-width="2"/>
+<g class="ticks"><text x="72" y="219">9.70</text><text x="144" y="219">10.00</text><text x="192" y="219">10.20</text><text x="288" y="219">10.60</text><text x="336" y="219" class="tiny">mm</text></g>
+</svg>
+<div id="readout"><span id="drive">Drive 10.00</span><span id="cart">Slide 10.20</span></div>
+<div class="actions js" hidden><button id="play">Replay</button><button id="next">Step 1</button><button id="reset">Reset</button></div>
+<p id="status" role="status">The drive returns to 10.00 mm. The slide stops at 10.20 mm because the pin spent its first 0.20 mm moving inside the slot.</p>
+<figcaption>Illustrative pin-and-slot model of thread clearance. The pin represents the screw’s rotation converted to travel. The slide stays put while the pin crosses the gap. Pauses and speed are for teaching.</figcaption>
+</figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>The drive went right 0.60 mm and left 0.60 mm. The slide only came left 0.40 mm. I can account for every step!</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Try “Go past first”. Watch the pin change sides twice and see which wall it touches at the finish.</div></div>
+<h2>Where is that slot in a real machine?</h2>
+<div id="photos" class="photos">
+<figure class="hardware"><img src="../assets/lead-screw-carriage.jpg" width="800" height="600" loading="lazy" alt="A horizontal lead screw with a separate carriage below it and small bearings and a gear above."><figcaption><b>Find the two parts.</b> The screw lies across the worktop. The loose carriage below is the part whose position matters.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Leadscrew_and_Carriage.jpg">Leadscrew and Carriage</a> · tony_duell · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/lead-screw-nut.jpg" width="800" height="600" loading="lazy" alt="Close-up of a metal screw with rounded threads running through a white plastic nut."><figcaption><b>Follow the ridge.</b> In this different actuator, the white nut wraps around the thread. The contact surfaces are inside it.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Linear_actuator_leadscrew_thread.jpg">Linear actuator leadscrew thread</a> · Orion Lawlor · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></span></figcaption></figure>
+</div>
+<p>The two sides of a screw thread do the job of the slot walls. One side pushes the nut during the outward move. If there’s clearance, reversing the screw brings the opposite surfaces together before it can push back. Neither photo tells us how much clearance that particular assembly has.</p>
+<p>There’s a useful distinction here. If the shaft itself hesitates, friction or limited motor torque could be involved. In our model the shaft follows every command. The lost motion happens <strong>between the shaft and the camera</strong>.</p>
+<h2>How engineers beat the limit</h2>
+<p>For repeated photos, choose one direction for the final approach. Our first visit came from the left. On the return trip we send the drive left past 10.00 to <strong>9.70 mm</strong>, then right to 10.00. The Thorlabs controller manual describes this approach. The distances here are our example.</p>
+<p>At the turn, the camera sits at 9.90. The first 0.20 mm going right closes the gap. The remaining 0.10 mm carries the camera back to the dot. Both visits now finish against the same side of the thread.</p>
+<figure class="lab" id="match"><div class="eyeline">02 · Design the return trip</div>
+<h2>How short can the detour be?</h2>
+<p>Keep the outward move at 0.60 mm. Pick a gap, then change how far the drive goes past the target before returning. Can you line up the camera without moving it right at all on the final leg?</p>
+<div class="js" hidden>
+<div class="row"><label for="gap">Free play</label><output id="g" for="gap">0.20 mm</output></div><input type="range" id="gap" min="0" max="40" step="1" value="20">
+<div class="row"><label for="extra">Distance past target</label><output id="e" for="extra">0.30 mm</output></div><input type="range" id="extra" min="0" max="50" step="1" value="30">
+<div class="modes"><button id="none">Direct</button><button id="equal">Match gap</button><button id="more">Gap + 0.10</button></div></div>
+<svg id="bars" viewBox="0 0 340 170" role="img" aria-label="Of 0.30 mm returning right, 0.20 closes the gap and 0.10 moves the slide.">
+<text x="170" y="27">Final move to the right</text>
+<rect x="20" y="45" width="300" height="28" rx="5" fill="#2c3854"/>
+<rect x="20" y="45" width="120" height="28" id="lost" fill="#ffa8c5"/>
+<rect x="140" y="45" width="60" height="28" id="useful" fill="#d1fa7d"/>
+<path d="M20 78v6m60-6v6m60-6v6m60-6v6m60-6v6m60-6v6" stroke="#bdc6df"/>
+<text x="24" y="103" class="tiny">0</text><text x="170" y="103" class="tiny">0.25</text><text x="296" y="103" class="tiny">0.50 mm</text>
+<text x="170" y="131" class="pink" id="slack">Crossing gap · 0.20 mm</text><text x="170" y="155" class="label" id="motion">Moving slide · 0.10 mm</text>
+</svg>
+<p id="result" role="status">Slide ends at 10.00 mm. Extra drive travel is 0.60 mm. The slide moves right for the last 0.10 mm.</p>
+<figcaption>The full scale represents 0.50 mm. Dark space is unused scale. These are separate simulated trials with the original rightward alignment.</figcaption></figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>When I match the gap exactly, the pointer lands on the dot before the last turn. The pin only just reaches the other wall.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Now make the gap a little larger without changing the detour. That’s the risk of leaving no margin.</div></div>
+<details><summary>Check the numbers with two subtractions</summary><p>Call the gap B and the distance past the target D. At the turn, the slide is at 10.00 − D + B. Going right moves the slide by the larger of zero and D − B. That leaves a final error of max(0, B − D) to the right.</p>
+<p>The drive travels D farther left and D back to the right. Extra travel is 2 × D. This model assumes a constant gap, a horizontal slide that stays still when unloaded, and no flex or missed steps.</p></details>
+<h2 id="test">What would you look for in a position log?</h2>
+<p>Compare repeated visits to one target from both sides, using an independent view of the carriage such as a camera over a fixed scale. Keep the load and speed unchanged. Here are two invented sets of readings in millimetres.</p>
+<section class="quiz"><div class="eyeline">03 · Read the evidence</div><h2>Which set suggests a direction effect?</h2>
+<p><b>A</b> · Moving right, 10.01 and 10.00. Moving left, 10.20 and 10.21.</p>
+<p><b>B</b> · Moving right, 10.20 and 10.21. Moving left, 10.20 and 10.19.</p>
+<div class="js" id="answers" hidden><button id="yes">Set B</button><button id="no">Set A</button></div>
+<p id="feedback" role="status">Set A. Its readings cluster by direction. Set B is consistently off target from both sides. Check the reference zero too.</p></section>
+<p>Two clusters suggest a direction effect. They don’t identify its source. Other joints can have play, and a flexible mount can bend differently under opposite forces. A carriage can also return very consistently to the wrong mark. <b>Repeatability</b> describes the spread of visits. <b>Accuracy</b> concerns how close they are to the intended point.</p>
+<h2 id="fix">What does the fix cost?</h2>
+<ul class="tips"><li><b>Approach from one side.</b> A detour costs time and needs clear travel beyond the target. Near a limit or an obstacle, that extra path may be unavailable. This trick is for stops like our camera visits. A drawing pen that followed the detour would draw an extra line.</li>
+<li><b>Reduce the gap mechanically.</b> Some nuts use spring pressure to keep opposing surfaces engaged. This requires a suitable replacement nut and room for the mechanism.</li>
+<li><b>Compensate in the controller.</b> Software can add travel when direction changes. It needs a good estimate of the lost motion. LinuxCNC warns that excessive compensation can make a joint jerk.</li></ul>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>I’ll put an arrow beside each camera reading. Two identical numbers can hide two different trips.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>And keep the photo of the dot. That’s how you know where the camera actually stopped.</div></div>
+<p>Keep exploring · <a href="./stepper-microsteps-no-motion.html">Why a microstep can leave the shaft still</a> · <a href="./stepper-motor-start-speed.html">Why a motor runs faster than it starts</a> · <a href="./arduino-servo-read.html">What a servo command tells you</a></p>
+</article></main>
+<footer><h2>Sources and bench notes</h2>
+<p><a href="https://media.thorlabs.com/contentassets/e92d618c92c94cea9096b3f231859611/24791-d02.pdf#page=68">Thorlabs BSC202 and BSC203 legacy manual, Appendix F.3.1</a> · <a href="https://www.igus.com/product/drylin_SD_TR_RFRM_AB">igus on lead screw clearance and preload</a> · <a href="https://linuxcnc.org/docs/2.8/html/config/ini-config.html">LinuxCNC 2.8 joint configuration, BACKLASH</a>.</p>
+<p>Reader questions · <a href="https://forum.arduino.cc/t/stepper-motor-step-accuracy-issues/523993">Arduino Forum on short moves after reversal</a> · <a href="https://forum.linuxcnc.org/38-general-linuxcnc-questions/35480-backlash">LinuxCNC Forum on direction changes</a>. These questions motivate the example. The simulation doesn’t diagnose those machines.</p>
+<p>Created with AI assistance for Thisandu’s EEE Bench Notes. Pip and Dot are fictional. All travel values and position logs are illustrative. No hardware measurements were taken.</p><a href="../#posts">Browse all posts ↑</a></footer>
+<script>(()=>{
+const el=id=>document.getElementById(id)
+const write=(id,msg)=>el(id).textContent=msg
+const attr=(id,k,v)=>el(id).setAttribute(k,v)
+const press=(id,yes)=>attr(id,'aria-pressed',yes)
+const mm=n=>(n/100).toFixed(2)
+document.querySelectorAll('.js').forEach(n=>n.hidden=false)
+// Hundredths of a millimetre, measured relative to the first visit.
+const path=[[0,0],[60,60],[40,60],[0,20],[-30,-10],[-10,-10],[0,0]]
+const notes=[
+ 'Start with the pin against the right wall. The pointer is on the gold dot.',
+ 'The pin pushes the right wall. Both move right by 0.60 mm.',
+ 'Reverse. The pin crosses 0.20 mm of clearance while the slide stays at 10.60.',
+ 'At 10.00 the drive is back. The camera is still 0.20 mm to the right of the dot.',
+ 'Keep pushing left to 9.70. The camera reaches 9.90, just left of the dot.',
+ 'Reverse again. The pin crosses the gap to the right. The camera stays at 9.90.',
+ 'The last 0.10 mm carries the camera right. The pointer is back on the gold dot.'
+]
+let end=3,position=3,task=0,previous=0
+const x=u=>144+2.4*u
+function render(){
+ const i=Math.floor(position),j=Math.min(end,i+1),t=Math.min(1,(position-i)*1.7)
+ const [d,c]=path[i].map((p,k)=>p+(path[j][k]-p)*t)
+ attr('pin','cx',x(d));attr('bodySlide','transform','translate('+x(c)+' 0)')
+ write('drive','Drive '+mm(1000+d));write('cart','Slide '+mm(1000+c))
+ attr('rail','aria-label','Drive '+mm(1000+d)+' mm. Carriage '+mm(1000+c)+' mm. Target 10.00 mm.')
+ const stage=Math.ceil(position)
+ if(el('status').dataset.stage!==String(stage)){
+  write('status',notes[stage]);el('status').dataset.stage=stage
+ }
+ write('next',position===end?'Step 1':'Step')
+ write('play',task?'Pause':position===end?'Replay':position===0?'Play':'Resume')
+}
+function stop(){
+ cancelAnimationFrame(task);task=0
+}
+function tick(now){
+ const dt=Math.min(75,now-previous)
+ previous=now
+ position=Math.min(end,position+dt/1550)
+ if(position===end)stop()
+ else task=requestAnimationFrame(tick)
+ render()
+}
+el('play').onclick=()=>{
+ if(task)stop()
+ else{
+  if(position===end)position=0
+  previous=performance.now();task=requestAnimationFrame(tick)
+ }
+ render()
+}
+el('reset').onclick=()=>{stop();position=0;render()}
+el('next').onclick=()=>{stop();position=position===end?1:Math.floor(position)+1;render()}
+for(const id of ['direct','detour'])el(id).onclick=()=>{
+ stop()
+ end=id==='direct'?3:6
+ position=end
+ press('direct',end===3);press('detour',end===6)
+ render()
+}
+matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',()=>{stop();render()})
+render()
+const gap=el('gap'),extra=el('extra')
+function compute(){
+ const b=Number(gap.value),d=Number(extra.value)
+ const free=Math.min(b,d),travel=d-free
+ for(const [id,n,o] of [['gap',b,'g'],['extra',d,'e']]){
+  write(o,mm(n)+' mm');attr(id,'aria-valuetext',mm(n)+' millimetres')
+ }
+ attr('lost','width',free*6);attr('useful','width',travel*6);attr('useful','x',20+free*6)
+ write('slack','Crossing gap · '+mm(free)+' mm')
+ write('motion','Moving slide · '+mm(travel)+' mm')
+ attr('bars','aria-label','On the final leg '+mm(free)+' mm crosses the gap and '+mm(travel)+' mm moves the slide.')
+ const why=d<b?'The pointer misses by '+mm(b-d)+' mm to the right.':d===0?'There is no gap to cross.':d===b?'The pin just touches the right wall. The slide is already on target.':'The slide moves right for the last '+mm(travel)+' mm.'
+ write('result','Slide ends at '+mm(1000+b-d+travel)+' mm. Extra drive travel is '+mm(2*d)+' mm. '+why)
+}
+gap.oninput=extra.oninput=compute
+for(const id of ['none','equal','more'])el(id).onclick=()=>{
+ extra.value=id==='none'?0:Number(gap.value)+(id==='more'?10:0);compute()
+}
+compute()
+const answer=el('feedback').textContent
+write('feedback','')
+for(const id of ['yes','no'])el(id).onclick=()=>{
+ press('yes',id==='yes');press('no',id==='no')
+ write('feedback',id==='no'?'Exactly. '+answer:'Try again. The two directions in B give nearly the same readings. Compare the pairs in A.')
+}
+})()
+</script></body></html>
