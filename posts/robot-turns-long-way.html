@@ -271,7 +271,7 @@ assert turn(42, 42) == 0</code></pre>
 <figcaption>The bars show requested travel. A continuous angle reading can pass 360° and keep counting. Use that running total relative to the start when the number of turns matters.</figcaption>
 </figure>
 <aside><b>Check the physical limits.</b> The examples assume a rover free to pivot either way. A camera mount with a hard stop or twisting cable may have to take a longer path or reject a move. Keep its travel limits enforced.</aside>
-<p>For a rover that still misses its mark, log the start, target and signed error. If the sign is right and the body still turns too little, try <a href="./robot-square-turns.html">the square test</a>. If it curves on a straight run, <a href="./robot-drive-straight.html">compare the wheels</a>.</p>
+<p>If several readings near north give you south, <a href="./robot-compass-average.html">check how you average the headings</a>. For a rover that still misses its mark, log the start, target and signed error. If the sign is right and the body still turns too little, try <a href="./robot-square-turns.html">the square test</a>. If it curves on a straight run, <a href="./robot-drive-straight.html">compare the wheels</a>.</p>
 <section class="quiz"><h2>Last photo</h2><p>You’re at 2° and the group is at 357°. Should the rover turn right by 355° to get there fastest at equal speed?</p><div class="js" hidden><button id="yes">Yes</button> <button id="no">No</button></div><p id="feedback" role="status">No. Subtract 360° from +355° to get −5°. Turn left by 5°.</p></section>
 </article></main>
 <footer><b>Sources and bench notes</b>
