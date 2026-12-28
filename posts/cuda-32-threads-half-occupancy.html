@@ -251,7 +251,7 @@ summary{cursor:pointer;font-weight:bold}
 <section class="quiz"><div class="eyeline">Bench check</div><h2>Can more photos alone break the 50% ceiling?</h2><p>You queue ten more images on the RTX 4090. Every block still contains 32 threads.</p>
 <div class="js" id="answers" hidden><button id="yes" aria-pressed="false">Yes, more work</button><button id="no" aria-pressed="false">No, same limit</button></div>
 <p id="feedback" role="status">No. More work can keep the SM supplied longer. Each block still brings only one warp, so 24 blocks still give 24 warps.</p></section>
-<p><strong>Keep exploring</strong> · <a href="./gpu-memory-coalescing.html">How one warp can fetch extra bytes</a> · <a href="./gpu-warp-divergence.html">When threads take different paths</a></p>
+<p><strong>Keep exploring</strong> · <a href="./gpu-extra-wave.html">Why a small GPU workload increase can add a whole wave</a> · <a href="./gpu-memory-coalescing.html">How one warp can fetch extra bytes</a> · <a href="./gpu-warp-divergence.html">When threads take different paths</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>NVIDIA · <a href="https://developer.nvidia.com/cuda/gpus">GPU compute capabilities</a> · <a href="https://docs.nvidia.com/cuda/ada-tuning-guide/">Ada, 8.9</a> · <a href="https://docs.nvidia.com/cuda/ampere-tuning-guide/index.html">Ampere, 8.6</a> · <a href="https://docs.nvidia.com/cuda/cuda-programming-guide/03-advanced/advanced-kernel-programming.html">How blocks form warps</a> · <a href="https://docs.nvidia.com/cuda/cuda-c-best-practices-guide/index.html">Occupancy and kernel timing</a></p>
