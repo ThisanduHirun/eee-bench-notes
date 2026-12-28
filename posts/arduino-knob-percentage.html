@@ -324,7 +324,7 @@ void loop() {
 <section class="quiz"><div class="eyeline">Bench check</div><h2>Will float(raw / 1023) rescue a reading of 512?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. The division has already produced zero. Convert before dividing, as in float(raw) / 1023.</p></section>
-<p>Keep exploring · <a href="./arduino-analog-input-crosstalk.html">Why one knob changes another reading</a> · <a href="./arduino-pwm-analogread.html">Why PWM can read back as 0 or 1023</a></p>
+<p>Keep exploring · <a href="./arduino-led-threshold-flicker.html">Why a steady knob can make an LED flicker</a> · <a href="./arduino-analog-input-crosstalk.html">Why one knob changes another reading</a> · <a href="./arduino-pwm-analogread.html">Why PWM can read back as 0 or 1023</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Arduino readers asked about <a href="https://arduino.stackexchange.com/questions/60361/divide-two-integers-resulting-into-a-float">storing integer division in a float</a> and <a href="https://arduino.stackexchange.com/questions/22171/array-serial-monitor-problem/22173">converting after division</a>. The fan display is an illustrative example. The controls calculate values locally and don’t measure a physical board.</p>
