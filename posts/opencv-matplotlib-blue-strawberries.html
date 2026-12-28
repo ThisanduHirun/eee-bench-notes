@@ -236,6 +236,7 @@ pre code{font-size:inherit}
 <figcaption>The colored dots track the source channels. The strip at the bottom shows the display color. These numbers come from one pixel in the linked file, not an average of the fruit.</figcaption></figure>
 <h2>The test that can fool you</h2>
 <p>Suppose you test the handoff with a gray card. Its numbers might be 120, 120, 120. Swap the ends. Nothing changes. Even a bright green square like 0, 255, 0 hides the mistake.</p>
+<p>If your gray card picks up a tint, <a href="./opencv-gray-turns-cyan.html">check what the contrast adjustment did to each channel</a>.</p>
 <div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip says</small>I found another one. Purple with equal red and blue would slip straight through!</div></div><div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say"><small>Dot says</small>Yes. Any pixel with matching end values can hide the swap. Try a red patch next to a blue one instead.</div></div>
 <details><summary>Why did some green leaves change color too?</summary><p>The middle value stays fixed. A leaf can still contain unequal amounts of red and blue. For example, RGB (90, 150, 20) becomes (20, 150, 90). Green remains the largest number, but the color shifts from yellow-green toward blue-green. These values are illustrative.</p></details>
 <h2 id="fix">How engineers beat the limit</h2>
