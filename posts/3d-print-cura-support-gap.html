@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did my 3D print supports start sticking after a Cura update? | EEE Bench Notes</title>
+<meta name="description" content="One 0.10 mm setting, two different support gaps. Compare Cura 5.5 and 5.6, watch a fractional layer print and read the gap from two nozzle heights.">
+<style>
+[hidden]{display:none!important}.actions{margin-bottom:15px}
+:root{color-scheme:dark;--bg:#0e1120;--card:#191e32;--ink:#f5f7ff;--faint:#bdc6df;--lime:#d1fa7d;--blue:#a6c4ff;--pink:#ffa8c5;--line:#394565}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.58 system-ui,sans-serif}
+header{border-bottom:1px solid var(--line)}nav,main,footer{width:min(740px,91%);margin:auto}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}nav{min-height:65px;font-size:15px}nav a{color:inherit;text-decoration:none;font-weight:750}
+a{color:var(--blue);text-underline-offset:4px}a:hover{color:var(--lime)}a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+small,.small,footer{font-size:15px;color:var(--faint)}.kicker,nav b{color:var(--lime)}.kicker{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.075em;text-transform:uppercase;margin-top:38px}
+h1,h2{line-height:1.09;letter-spacing:-.045em;text-wrap:balance}h1{font-size:clamp(34px,6vw,56px);margin:12px 0 16px}h2{font-size:clamp(24px,4vw,32px);margin:36px 0 12px}p{margin:12px 0}.lead{font-size:clamp(18px,3vw,21px);line-height:1.45}
+figure{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:26px 0 18px;padding:clamp(16px,4vw,28px)}
+label,output{font-size:17px;font-weight:700}output,.number{font-variant-numeric:tabular-nums}output{color:var(--pink)}input{width:100%;accent-color:var(--pink);height:32px;cursor:pointer;margin:6px 0 0;display:block}
+.scale{font:13px/1.4 ui-monospace,monospace;color:var(--faint)}
+figcaption{line-height:1.45}details{margin:18px 0 26px;border-block:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:700;color:var(--blue)}
+aside{border-left:3px solid var(--lime);padding:1px 0 1px 16px;margin:28px 0}footer{border-top:1px solid var(--line);margin-top:36px;padding:18px 0 34px}
+@media(max-width:480px){body{font-size:17px}.kicker{margin-top:24px}nav{min-height:54px}.keys{font-size:14px;gap:7px 12px}.sum strong{font-size:20px}label,output{font-size:15px}figure{margin-top:20px}}
+:root{--lilac:#c2b3ff;--void:#101426}
+body{background:radial-gradient(ellipse 650px 490px at 50% 160px,#1b2140,transparent),#0e1120}
+article{padding-top:8px}.kicker{display:flex;align-items:center;gap:12px;margin-top:24px}.kicker:before{content:"";height:9px;width:9px;background:var(--lime);border-radius:3px;transform:rotate(12deg)}
+h1{margin:12px 0 20px;letter-spacing:-.052em}h1 em{color:var(--lime);font-style:normal}
+.chat{display:flex;align-items:center;gap:20px;margin:18px 0;max-width:96%}
+.chat.right{margin-left:auto;flex-direction:row-reverse}
+.mascot{width:clamp(65px,15vw,110px);flex:none;overflow:visible}
+.say{position:relative;font-size:18px;line-height:1.45;background:#21293f;border-radius:21px;padding:14px 20px}
+.say small{font:700 13px/1.5 ui-monospace,monospace;letter-spacing:.065em;display:block;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.say:before,.say:after{content:"";position:absolute;border-radius:50%;background:#323d58;width:12px;height:12px;left:-15px;top:42%}
+.say:after{width:7px;height:7px;left:-25px;top:52%}
+.right .say{background:#2a2546}.right .say:before{top:44%;left:auto;right:-8px;background:#2a2546;transform:rotate(45deg);border-radius:2px;width:18px;height:18px}.right .say:after{display:none}.right small{color:var(--lilac)}
+.chat .peek{transform-origin:50% 50%;animation:peek 3.5s ease-in-out 1}.chat .flash{animation:flash 1.9s ease 2;transform-origin:50% 50%}
+@keyframes peek{25%,65%{transform:rotate(-8deg) translateY(-4px)}}
+@keyframes flash{50%{transform:translateY(-3px);opacity:.6}}
+.intro{font-size:20px;line-height:1.45;color:#d9e1f9;margin:0 0 24px}
+.cardtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.eyeline{color:var(--blue);font:700 13px/1.45 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.05em}
+.lab{background:radial-gradient(#525f843d 1px,transparent 1px) 0 0/16px 16px,linear-gradient(120deg,#192039,#151b30)}
+.lab h2{margin:6px 0 12px}.lab p{font-size:17px}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+button{cursor:pointer;color:#0e1120;font:750 15px/1.4 system-ui;background:var(--lime);border:0;border-radius:99px;padding:11px 18px}button:hover{background:#e1ffae}button:focus-visible{outline:3px solid white;outline-offset:4px}
+#progress{font-size:16px;line-height:1.45;flex:1;min-width:180px;color:#e1e6fb}
+.equation{color:var(--pink);font-weight:700}
+.hardware{margin:26px 0;padding:0;overflow:hidden}.hardware img{display:block;width:100%;height:auto}.hardware figcaption{padding:14px 18px}.hardware b{color:var(--ink)}.credit{display:block;margin-top:8px;font-size:13px}
+details{padding:16px 0}figure{margin:22px 0}.snippet{color:var(--pink)}
+@media(max-width:620px){.flow{grid-template-columns:1fr;margin:12px 0}.arr{line-height:18px;transform:rotate(90deg);height:18px;font-size:21px}
+.chat{max-width:100%;gap:16px}.say{padding:13px 14px;font-size:16px}.say:before{width:9px;height:9px;left:-11px}.say:after{left:-18px;width:5px;height:5px}.right .say:before{right:-6px;width:14px;height:14px}.intro{font-size:17px}.lab p{font-size:16px}.kicker{font-size:12px}h1{font-size:clamp(31px,8.6vw,41px)}.mascot{width:clamp(54px,16vw,85px)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+.jump,.legend,#answers{display:flex;gap:8px 16px;flex-wrap:wrap;margin:16px 0}.jump{font-size:15px;padding:12px 0;border-block:1px solid var(--line)}
+section,figure,h2{scroll-margin-top:22px}.choices{display:flex;gap:12px;flex-wrap:wrap}.choices label{flex:1;min-width:145px}select{display:block;margin-top:6px;padding:10px;border-radius:8px;width:100%;background:#101426;color:#fff;border:1px solid #6f7f98;font:inherit}
+.legend{color:var(--blue);font-size:15px}#ml{color:var(--lime)}#cl{color:var(--pink)}#verdict{font-weight:750}.tips{padding-left:22px}.tips li{margin:14px 0}code{font-size:.93em;color:var(--lime)}.quiz{padding:20px;margin-top:26px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.quiz h2{margin:8px 0}.quiz button{background:#303b5a;color:var(--ink);border:1px solid #68759a}.quiz button[aria-pressed="true"]{background:var(--lime);color:#101421}#feedback{color:#e1e6f7}
+.lab h2,.quiz h2{margin:8px 0 14px}.lab p{line-height:1.5}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0;align-items:start}.photos figure{margin:0}.photos figcaption{font-size:15px}.photos .credit{font-size:13px}.photos img{width:100%;height:auto;display:block}.tips li::marker{font-weight:700;color:var(--lime)}
+button{min-height:44px}.actions,.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.modes button,.actions button+button{background:#27324d;color:var(--ink);border:1px solid #68779b;padding:10px 14px}
+.modes [aria-pressed=true]{background:var(--lilac);color:#101427}.modes button:hover,.quiz button:hover,.actions button:hover{border-color:var(--lime)}
+.lab small{display:block}article,footer{overflow-wrap:anywhere}.lab > svg{display:block;width:100%;max-width:540px;margin:16px auto;background:#101629;border-radius:14px}
+#status,#result{font-size:16px;min-height:3em;color:var(--ink);line-height:1.5}.num{color:var(--lime);font-weight:750}
+#delay{height:40px}.marks{display:flex;justify-content:space-between;color:var(--faint);font-size:14px}.photos img{border-radius:14px 14px 0 0}
+#feedback:empty{display:none}#rest{color:var(--lime);font-weight:750;font-variant-numeric:tabular-nums}
+@media(max-width:580px){.photos{grid-template-columns:1fr}.photos img{max-height:360px;object-fit:contain;background:#11172b}.lab{padding:14px}.lab h2{font-size:24px}.modes button,.actions button{padding:10px 12px;font-size:14px}}
+.chat:not(.right) .say.speech:before{border-radius:0;transform:rotate(45deg);left:-6px;background:#21293f}
+.chat .say.speech:after{display:none}
+.lab button{flex:1 1 85px;padding:10px 6px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.credit{display:block;margin-top:8px}
+.lab svg text{font:600 16px system-ui;text-anchor:middle;fill:#f5f7ff}
+.lab svg .label{fill:var(--lime)}
+@media(prefers-reduced-motion:reduce){#play{display:none}.chat .peek,.chat .flash{animation:none}}
+.lab input{height:44px}.lab button{min-width:86px}
+.lab figcaption,.photos figcaption{font-size:16px;color:var(--faint)}
+.photos img{height:clamp(195px,34vw,265px);object-fit:contain;background:#101629}
+.lab button{min-width:64px;flex:1;padding:11px 7px}
+.lab>svg{max-width:490px}
+#result,#progress,#cost{font-size:16px;padding:12px 14px;border-radius:13px;background:var(--void);font-variant-numeric:tabular-nums;line-height:1.5}
+#progress{min-height:6em}
+.lab .modes button{flex:1 1 88px}
+.lab .actions button{flex:1 1 76px}
+.lab>svg{max-width:440px}
+.lab svg .pink{fill:var(--pink)}
+.lab svg .dark{fill:#111629}
+.lab svg .measure{stroke:#ffa8c5;stroke-width:2;fill:none}
+.lab svg .grid{stroke:#526384;stroke-dasharray:4 4;fill:none}
+.lab .data{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:12px 14px;margin:7px 0;border-radius:10px;background:var(--void);font-size:16px}
+.data b{color:var(--lime);font-variant-numeric:tabular-nums}
+#cost,#result{min-height:5em}
+#trace .needle{fill:#f9cf7c;stroke:#101426;stroke-width:2}
+#trace .guide{stroke:#dfe7ff;stroke-dasharray:5 4;fill:none}
+#trace #cap{transform-origin:94px 0}#trace #shelf{transform-origin:14px 0}
+@media(prefers-reduced-motion:no-preference){
+ #trace.playing .cut{transition:transform 1.1s linear}
+ #trace.playing #tool{transition:transform 1.1s linear}
+}
+@media(max-width:480px){.photos img{height:auto}.lab .modes button{font-size:14px;flex-basis:72px}}
+.chat.right .say:not(.speech):before{border-radius:50%;right:-14px;width:10px;height:10px}
+.chat.right .say:not(.speech):after{display:block;right:-22px;left:auto;top:54%;width:6px;height:6px;background:#2a2546}
+</style>
+</head>
+<body>
+<header><nav><a href="../"><b>⚡</b> EEE Bench Notes</a><a href="../#posts">All posts ↗</a></nav></header>
+<main>
+<article>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="pip" viewBox="0 0 120 120">
+<ellipse cx="56" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g class="peek" stroke-linecap="round" stroke-linejoin="round">
+<path d="M44 86L40 101H32M69 86L75 99H82M24 68Q11 69 13 84M86 67Q110 78 84 83" fill="none" stroke="#ecfabe" stroke-width="7"/>
+<path d="M29 21v16m14-16v16m14-16v16m14-16v16M13 41h14m-14 13h14m-14 13h14m53-26h15M80 54h15m-15 13h15" fill="none" stroke="#a5b6c9" stroke-width="6"/>
+<rect x="19" y="30" width="72" height="61" rx="16" fill="#76aa56"/>
+<rect x="19" y="25" width="72" height="60" rx="16" fill="#d1fa7d"/>
+<rect x="28" y="35" width="55" height="40" rx="12" fill="#141d30"/>
+<path d="M40 43l8 2m12-4 8-3" stroke="#e1f7ad" stroke-width="3"/>
+<path d="M46 51v6m19-9v7" stroke="#fff" stroke-width="6"/>
+<path d="M55 66q3-5 8-2" fill="none" stroke="#fff" stroke-width="2.8"/>
+<path d="M33 61h6m32-2h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="82" cy="79" r="7" fill="#efffb7"/>
+<path d="M95 15c1-10 18-9 16 1-1 6-9 5-9 11m0 7v1" fill="none" stroke="#ffa8c5" stroke-width="5"/>
+</g></symbol>
+<symbol id="dot" viewBox="0 0 120 120">
+<ellipse cx="62" cy="109" rx="34" ry="5" fill="#05091a"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M57 27L45 10m15 17L76 8" stroke="#c4b2fe" stroke-width="4"/>
+<circle cx="45" cy="10" r="4" fill="#ffa8c5"/><circle cx="76" cy="8" r="4" fill="#d1fa7d"/>
+<path d="M89 69q24 1 13 19M31 71Q6 78 8 55" fill="none" stroke="#b39bfc" stroke-width="7"/>
+<path d="M43 86v15h-7m38-15v15h9" stroke="#e6ddff" stroke-width="8" fill="none"/>
+<rect x="22" y="26" width="78" height="68" rx="19" fill="#8065c6"/>
+<rect x="18" y="23" width="78" height="65" rx="18" fill="#c7b5ff"/>
+<rect x="25" y="31" width="62" height="42" rx="13" fill="#131b30"/>
+<path d="M34 50q5-12 11 0m18 0q5-12 11 0M48 57q7 11 15 0" stroke="#fff" fill="none" stroke-width="3.8"/>
+<path d="M32 57h6m33 0h6" stroke="#ffa8c5" stroke-width="3"/>
+<circle cx="77" cy="80" r="3" fill="#403070"/><path d="M36 80h17" stroke="#8065c6" stroke-width="3"/>
+<path class="flash" d="M10 23l3 9 8 3-8 3-3 9-3-9-7-3 7-3Z" fill="#d1fa7d"/>
+</g></symbol></defs></svg>
+
+<div class="kicker">Automation · With Pip &amp; Dot</div>
+<div class="small"><time datetime="2026-12-28">28 Dec 2026</time> · 5 min read · Beginner</div>
+<h1>Why did my 3D print supports <em>start sticking</em> after a Cura update?</h1>
+<p class="intro">Cura 5.6 gained a way to leave a smaller gap under your part. With 0.20 mm layers, Cura 5.5 could round a 0.10 mm gap up to 0.20 mm, while 5.6 can leave just 0.10 mm and make the supports harder to peel away.</p>
+<div class="jump"><a href="#lab">Compare gaps</a><a href="#flow">Watch the nozzle</a><a href="#calc">Read the heights</a></div>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>Same spool, same settings. Why is the temporary bit trying to become a permanent bit?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say speech"><small>Dot says</small>Let’s check what the printer was told to leave empty.</div></div>
+<p>Imagine printing a tiny shelf for a toy garage. The back wall goes up easily. Then the nozzle reaches the first line of the shelf, which sticks out into open air.</p>
+<p>Your slicer, the software that turns the model into printer moves, builds a temporary tower underneath. It needs to catch the soft plastic before it droops too far. It also needs to come off at the end.</p>
+<figure class="lab" id="lab">
+<div class="eyeline">01 · Same request, two plans</div>
+<h2>Where did half the gap go?</h2>
+<p>Look between the green shelf and the blue support. Try 0.20 mm, then nudge the request up to 0.25 mm. Which side takes a bigger step?</p>
+<div class="js" hidden>
+<div class="row"><label for="gap">Support Top Distance</label><output id="num" for="gap">0.10 mm</output></div>
+<input type="range" id="gap" min="5" max="40" step="5" value="10" aria-label="Requested top gap in hundredths of a millimetre">
+<div class="modes"><button id="ten">0.10 mm</button><button id="twenty">0.20 mm</button><button id="quarter">0.25 mm</button></div></div>
+<svg id="compare" viewBox="0 0 340 266" role="img" aria-label="For a 0.10 mm request, the whole-layer gap is 0.20 mm and the fractional gap is 0.10 mm.">
+<defs><pattern id="layers" width="150" height="60" y="76" patternUnits="userSpaceOnUse"><rect width="150" height="60" fill="#96b7fc"/><path d="M0 59H150" stroke="#304774" stroke-width="2"/></pattern></defs>
+<g transform="translate(12 0)">
+ <text x="75" y="27">Whole layers</text>
+ <rect x="0" y="44" width="150" height="32" fill="#d1fa7d" rx="4"/>
+ <text x="75" y="65" class="dark">Part</text>
+ <path class="grid" d="M0 136H150 M0 196H150"/>
+ <rect x="0" y="196" width="150" height="26" fill="#7187bf"/>
+ <rect id="oldBlock" x="0" y="136" width="150" height="60" fill="url(#layers)"/>
+ <path id="oldMark" class="measure" d="M65 76h20M75 76V136m-10 0h20"/>
+ <text id="oldValue" x="75" y="248" class="pink">0.20 mm</text></g><g transform="translate(178 0)">
+ <text x="75" y="27">Fractional top</text>
+ <rect x="0" y="44" width="150" height="32" fill="#d1fa7d" rx="4"/>
+ <text x="75" y="65" class="dark">Part</text>
+ <path class="grid" d="M0 136H150 M0 196H150"/>
+ <rect x="0" y="196" width="150" height="26" fill="#7187bf"/>
+ <rect id="newBlock" x="0" y="106" width="150" height="90" fill="url(#layers)"/>
+ <path id="newMark" class="measure" d="M65 76h20M75 76V106m-10 0h20"/>
+ <text id="newValue" x="75" y="248" class="pink">0.10 mm</text></g>
+</svg>
+<p id="result" role="status">The older plan leaves 0.20 mm. The fractional plan leaves 0.10 mm. The support reaches 0.10 mm closer to the shelf.</p>
+<figcaption>Side views of an ideal flat underside. Pink marks show planned clearance. The shelf stays put. Both use fixed 0.20 mm model layers. The diagrams illustrate the two rules, without simulating plastic flow.</figcaption>
+</figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>At 0.20 mm they agree. At 0.25 mm one side jumps all the way to 0.40!</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say speech"><small>Dot says</small>A staircase can take you to the next step. What if you want to stop halfway up?</div></div>
+<h2>The old limit was a stack of whole layers</h2>
+<p>In the <a href="https://raw.githubusercontent.com/Ultimaker/CuraEngine/5.5.0/src/support.cpp">CuraEngine 5.5.0 support code</a>, the slicer rounds the requested top clearance up to a whole number of layers for ordinary supports. A tiny positive gap still costs one entire layer of space. Anything just over one layer costs two.</p>
+<p>That staircase belongs to the slicing rule. The printer can move the nozzle between those heights. The puzzle is how to finish the support there while leaving the rest of the print on its usual schedule.</p>
+<div class="photos" id="photos">
+<figure class="hardware"><img src="../assets/prusa-head.jpg" width="500" height="375" loading="lazy" alt="A Prusa i3 print head with yellow gears and a brass nozzle below the heater block."><figcaption><b>Look below the gears.</b> The height of the nozzle tip helps set the top of the line being laid down.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:Prusa_i3_Printer_-_Assembled_extruder.jpg">Prusa i3 assembled extruder</a> · John Abella · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></span></figcaption></figure>
+<figure class="hardware"><img src="../assets/support-pen.jpg" width="960" height="720" loading="lazy" alt="White lattice pen stands shown alongside pieces of their removable cylindrical support material."><figcaption><b>Which pieces stay?</b> The open lattice belongs to the pen stand. The surrounding support material has to separate from it. This example shows removal, with no gap measurement implied.<span class="credit"><a href="https://commons.wikimedia.org/wiki/File:St%C3%BCtzmaterial_entfernen.jpg">Stützmaterial entfernen</a> · Rollis Igel · Wikimedia Commons · resized · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span></figcaption></figure>
+</div>
+<h2>How engineers beat the limit</h2>
+<p>The <a href="https://github.com/Ultimaker/Cura/releases/tag/5.6.0">Cura 5.6.0 release notes</a> describe the change. The slicer can finish the tower with a thinner layer. The <a href="https://raw.githubusercontent.com/Ultimaker/CuraEngine/5.6.0/src/support.cpp">engine code</a> identifies the top regions that need this treatment. Cura calls the surface right under the part the <strong>support roof</strong> when that interface is enabled.</p>
+<p>Start with a support ending 0.20 mm below the shelf. Add just 0.10 mm of material on top. Now 0.10 mm is still empty. Only that last support pass needs to change.</p>
+<figure class="lab" id="flow">
+<div class="eyeline">02 · The last two passes</div><h2>Follow the tip, then look below it</h2>
+<p>Watch a thin blue cap go on the tower. The nozzle then rises and prints a green line from the wall across the shelf.</p>
+<svg id="trace" viewBox="0 0 340 291" role="img" aria-label="The tower ends at 9.80 mm. A thin cap reaches 9.90 mm. The shelf occupies 10.00 to 10.20 mm, leaving a 0.10 mm gap.">
+<defs><g id="tip"><path class="needle" d="M-17 -41h34v18H10L3 0h-6l-7 -23h-7Z"/><path stroke="#926133" stroke-width="2" d="M-10 -24h20"/></g></defs>
+<text x="170" y="25" id="toolLabel">Shelf pass · Z 10.20 mm</text>
+<path class="guide" d="M14 90H232M14 150H232M94 180H232M94 210H232"/>
+<g class="heights"><text x="280" y="96">10.20</text><text x="280" y="156">10.00</text><text x="280" y="186">9.90</text><text x="280" y="216">9.80</text><text x="280" y="262">Z (mm)</text></g>
+<rect x="14" y="150" width="50" height="120" fill="#a2c65e"/>
+<rect x="94" y="210" width="126" height="60" fill="#7187bf"/>
+<text class="dark" x="157" y="245">Support</text>
+<rect id="cap" class="cut" x="94" y="180" width="126" height="30" fill="#a6c4ff"/>
+<rect id="shelf" class="cut" x="14" y="90" width="206" height="60" fill="#d1fa7d"/>
+<g id="finalGap"><path class="measure" d="M104 150v30m-6 0h12m-12 -30h12"/><text x="165" y="171" class="pink">0.10 mm</text></g>
+<g id="tool" style="transform:translate(220px,90px)"><use href="#tip"/></g>
+</svg>
+<div class="actions js" hidden><button id="play">Play</button><button id="step">Step</button><button id="reset">Reset</button></div>
+<p role="status" id="progress">The nozzle rises 0.30 mm between passes. The new line fills 0.20 mm of that height, leaving 0.10 mm clear.</p>
+<figcaption>Illustrative heights above the bed. The green pass starts on the wall. The nozzle and horizontal distances are schematic. Real strands can flatten or sag, so a planned gap can still lead to contact.</figcaption></figure>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say"><small>Pip thinks</small>Wait. The tip went from 9.90 to 10.20. Isn’t that a 0.30 mm gap?</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say speech"><small>Dot says</small>Your ruler goes all the way to the top of the new line. Where’s its underside?</div></div>
+<figure class="lab" id="calc">
+<div class="eyeline">03 · Read two heights</div><h2>Find the air in the nozzle move</h2>
+<p>Keep the shelf pass at Z 10.20 mm and the line thickness at 0.20 mm. Pick the top of the support.</p>
+<div class="modes js" hidden><button id="low">9.70 mm</button><button id="mid">9.80 mm</button><button id="high">9.90 mm</button></div>
+<div class="data">Support top<b id="topZ">9.90 mm</b></div>
+<div class="data">Tip height difference<b id="delta">0.30 mm</b></div>
+<div class="data">Shelf underside<b>10.00 mm</b></div>
+<div class="data">Planned air gap<b id="air">0.10 mm</b></div>
+<p id="cost" role="status">The 0.30 mm difference includes the new 0.20 mm line. That leaves 0.10 mm for air.</p>
+<figcaption>Compare extrusion heights at the same spot. A temporary lift during travel tells you little about where the plastic ends up.</figcaption></figure>
+<details><summary>Check both calculations</summary>
+<p>For a whole-layer gap, divide the request by layer height, round up to the next integer if needed and multiply by layer height. A 0.25 mm request at 0.20 mm gives 1.25 layers, rounded up to 2, or 0.40 mm.</p>
+<p>For the second experiment, subtract the model line thickness from its nozzle height to get the shelf underside. Then subtract the support top. Here, 10.20 − 0.20 − 9.90 = 0.10 mm.</p>
+</details>
+<h2>What to check before printing again</h2>
+<div class="chat"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#pip"/></svg><div class="say speech"><small>Pip says</small>I could leave a huge gap. That should make removal easy.</div></div>
+<div class="chat right"><svg class="mascot" viewBox="0 0 120 120" aria-hidden="true"><use href="#dot"/></svg><div class="say speech"><small>Dot says</small>It also gives the shelf more room to droop. Which side of the shelf will people see?</div></div>
+<ol class="tips">
+<li><b>Check the right setting.</b> In <a href="https://support.ultimaker.com/s/article/1667417606331">Cura</a>, inspect <strong>Support Top Distance</strong> for a support below the part. Bottom distance applies where a support starts on the model. Side clearance is a separate adjustment.</li>
+<li><b>Compare the same small shelf twice.</b> For the example above, try slicing at 0.10 and 0.20 mm top distance. Keep the material, layer height, cooling and support pattern fixed. Check the preview near the final support pass. A layer count alone can hide a fractional pass.</li>
+<li><b>Judge both faces.</b> With the same filament for part and support, compare how readily the tower separates and how smooth the underside looks. More clearance can help release and leave rougher lines. If both results disappoint, <a href="https://help.prusa3d.com/article/bad-looking-surface-above-supports_1803">turn the part</a> so the visible face needs less support.</li>
+</ol>
+<p>This example covers an ordinary flat overhang. Profiles, geometry and support types matter. A soluble interface can even use <a href="https://help.prusa3d.com/article/support-material_1698">zero contact distance</a>. Treat these numbers as starting points for a comparison.</p>
+<section class="quiz"><div class="eyeline">Quick check</div><h2>At 0.20 mm layer height, which request gives the same gap under both rules?</h2>
+<div id="answers" class="js" hidden><button id="a">0.10 mm</button><button id="b">0.20 mm</button><button id="c">0.25 mm</button></div><p id="feedback" role="status">0.20 mm fits exactly one layer. Neither plan needs to adjust it.</p></section>
+<p>Keep exploring · <a href="./3d-print-support-angles.html">Why two slicers disagree about support angles</a> · <a href="./3d-print-holes-top-layers.html">Why tiny holes appear in a printed roof</a></p>
+</article></main>
+<footer><h2>Sources and bench notes</h2>
+<p>Two Cura reports describe <a href="https://github.com/Ultimaker/Cura/issues/18085">a smaller gap after updating</a> and <a href="https://github.com/Ultimaker/Cura/issues/19462">a support roof sticking to a part</a>. See also the <a href="https://raw.githubusercontent.com/Ultimaker/Cura/5.12.0/resources/definitions/fdmprinter.def.json">Cura 5.12.0 settings definitions</a> under <code>support_z_distance</code>. The reports describe individual prints. The calculations above model the planned geometry.</p>
+<p><b>AI assistance.</b> AI helped research, write, illustrate and test this lesson. All dimensions are illustrative. No physical print tests were performed. Photo credits and licences appear beneath the images.</p></footer>
+<script>(()=>{
+ const el=id=>document.getElementById(id);
+ const put=(id,t)=>el(id).textContent=t;
+ const attr=(id,k,v)=>el(id).setAttribute(k,v);
+ const mm=n=>(n/100).toFixed(2)+' mm';
+ function compare(){
+   const n=Number(el('gap').value),old=20*Math.ceil(n/20);
+   put('num',mm(n));
+   attr('gap','aria-valuetext',mm(n));
+   for(const [id,v] of [['old',old],['new',n]]){
+     const y=76+3*v;
+     attr(id+'Block','y',y);attr(id+'Block','height',196-y);
+     attr(id+'Mark','d','M65 76h20M75 76V'+y+'m-10 0h20');
+     put(id+'Value',mm(v));
+   }
+   for(const [id,v] of [['ten',10],['twenty',20],['quarter',25]])attr(id,'aria-pressed',String(n===v));
+   const t='Whole layers leave '+mm(old)+'. The fractional plan leaves '+mm(n)+'. '+(n===old?'Both stop at the same height.':'The fractional support reaches '+mm(old-n)+' closer to the shelf.');
+   put('result',t);attr('compare','aria-label',t);
+ }
+ el('gap').oninput=compare;
+ for(const [id,n] of [['ten',10],['twenty',20],['quarter',25]])el(id).onclick=()=>{el('gap').value=n;compare()};
+ compare();
+ const stages=[
+   [94,180,'Cap ready · Z 9.90 mm','The existing tower ends at 9.80 mm. The tip is 0.10 mm above it, ready for a thin layer.'],
+   [220,180,'Support pass · Z 9.90 mm','The nozzle lays down the last 0.10 mm of support. The tower now reaches 9.90 mm.'],
+   [220,90,'Lift · Z 10.20 mm','The tip rises 0.30 mm to the printing height of the first shelf line.'],
+   [14,90,'Return · Z 10.20 mm','The nozzle travels back to the wall without laying down plastic.'],
+   [220,90,'Shelf pass · Z 10.20 mm','The 0.20 mm shelf line fills part of that rise. Only 0.10 mm of air remains in the plan.']
+ ];
+ let pos=0,timer=null;
+ function stop(){clearInterval(timer);timer=null}
+ function draw(){
+   const [x,y,label,note]=stages[pos];
+   el('trace').classList.toggle('playing',!!timer||pos===4&&el('play').textContent==='Pause');
+   el('tool').style.transform='translate('+x+'px,'+y+'px)';
+   el('cap').style.transform='scaleX('+(pos>=1?1:0)+')';
+   el('shelf').style.transform='scaleX('+(pos===4?1:0)+')';
+   attr('finalGap','opacity',pos===4?1:0);
+   put('toolLabel',label);put('progress',(pos+1)+' / 5 · '+note);
+   put('play',timer?'Pause':pos===4?'Replay':pos?'Resume':'Play');
+   put('step',pos===4?'Restart':'Step');
+ }
+ el('play').onclick=()=>{
+   if(timer)stop();
+   else{
+     if(pos===4){pos=0;draw();el('trace').getBoundingClientRect()}
+     timer=setInterval(()=>{if(++pos===4)stop();draw()},2400);
+   }
+   draw();
+ };
+ el('step').onclick=()=>{stop();pos=(pos+1)%5;draw()};
+ el('reset').onclick=()=>{stop();pos=0;draw()};
+ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{stop();draw()});
+ draw();
+ const options={low:970,mid:980,high:990};
+ function read(n){
+   for(const [id,v] of Object.entries(options))attr(id,'aria-pressed',String(n===v));
+   put('topZ',mm(n));put('delta',mm(1020-n));put('air',mm(1000-n));
+   put('cost','The '+mm(1020-n)+' height difference includes the new 0.20 mm line. That leaves '+mm(1000-n)+' for air.');
+ }
+ for(const [id,n] of Object.entries(options))el(id).onclick=()=>read(n);
+ read(990);
+ const answer=el('feedback').textContent;
+ put('feedback','');
+ el('a').onclick=()=>put('feedback','That’s half a layer. The whole-layer rule rounds it up to 0.20 mm.');
+ el('b').onclick=()=>put('feedback',answer);
+ el('c').onclick=()=>put('feedback','That takes more than one layer. The older rule leaves 0.40 mm.');
+ document.querySelectorAll('.js').forEach(x=>x.hidden=false);
+})();
+</script></body></html>
