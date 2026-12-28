@@ -260,7 +260,7 @@ scan = cv.adaptiveThreshold(
 <section class="quiz"><div class="eyeline">Bench check</div><h2>A faint pencil mark has value 172. The local mean is 180 and C is 10. Will the mark stay black?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. The cutoff is 170. At 172 the mark becomes white.</p></section>
-<p><strong>Keep exploring</strong> · <a href="./phone-scan-cuts-off-page.html">Why a phone scan can cut off the bottom of a page</a> · <a href="./opencv-brightness-overflow.html">Why brightening a photo can turn snow black</a></p>
+<p><strong>Keep exploring</strong> · <a href="./opencv-erode-thicker-text.html">Why does OpenCV’s erode() make black text thicker?</a> · <a href="./phone-scan-cuts-off-page.html">Why a phone scan can cut off the bottom of a page</a> · <a href="./opencv-brightness-overflow.html">Why brightening a photo can turn snow black</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Readers asked about <a href="https://stackoverflow.com/questions/28935983/preprocessing-image-for-tesseract-ocr-with-opencv">phone photos for text recognition</a>, <a href="https://stackoverflow.com/questions/58153717/segment-text-from-bad-lightining-images-using-python">poor lighting</a> and <a href="https://stackoverflow.com/questions/76807205/preserving-different-color-text-when-thresholding-with-opencv-python">text lost during filtering</a>. The <a href="https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html">Tesseract quality guide</a> discusses uneven backgrounds. The example here demonstrates one OpenCV method. A particular phone app may use a different process.</p>
