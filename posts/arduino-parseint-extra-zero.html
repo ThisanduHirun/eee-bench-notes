@@ -330,7 +330,7 @@ void loop() {
 <section class="quiz"><div class="eyeline">Bench check</div><h2>Does one byte waiting prove a complete number has arrived?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. That byte could be a line feed, or just the first digit of a longer number.</p></section>
-<p>Keep exploring · <a href="./arduino-serial-gibberish.html">Why Serial Monitor prints gibberish</a> · <a href="./arduino-serial-monitor-reset.html">Why opening Serial Monitor resets an Uno</a></p>
+<p>Keep exploring · <a href="./arduino-serial-63-bytes.html">Why does Serial.available() stop at 63 on my Arduino Uno?</a> · <a href="./arduino-serial-gibberish.html">Why Serial Monitor prints gibberish</a> · <a href="./arduino-serial-monitor-reset.html">Why opening Serial Monitor resets an Uno</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p>Arduino users asked about <a href="https://forum.arduino.cc/t/trying-to-read-from-serial-monitor/1106010">a second result after one entry</a> and <a href="https://forum.arduino.cc/t/problem-reading-integers-from-serial/240069">a trailing zero after several integers</a>. See the <a href="https://github.com/arduino/ArduinoCore-avr/blob/master/cores/arduino/Stream.cpp">AVR Stream implementation</a> for the exact read and peek sequence.</p>
