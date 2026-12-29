@@ -298,7 +298,7 @@ pre{background:#11182c;border:1px solid var(--line);padding:14px;overflow:auto;b
 <section class="quiz"><div class="eyeline">Bench check</div><h2>If the smoke gets a quarter of the pixel visits, does the game deliver four times the FPS?</h2>
 <div class="js" hidden id="answers"><button id="yes">Yes</button><button id="no">No</button></div>
 <p id="feedback" role="status">No. The smaller grid saves work on the smoke. Everything else still takes time, including the final blend.</p></section>
-<p>Keep exploring · <a href="./lower-resolution-same-fps.html">Why lowering resolution can leave FPS unchanged</a> · <a href="./game-backface-culling.html">Why a model disappears from one side</a></p>
+<p>Keep exploring · <a href="./game-dynamic-resolution-blur.html">Why the scene goes blurry but the HUD stays sharp</a> · <a href="./lower-resolution-same-fps.html">Why lowering resolution can leave FPS unchanged</a> · <a href="./game-backface-culling.html">Why a model disappears from one side</a></p>
 </article></main>
 <footer><b>Sources and bench notes</b>
 <p><a href="https://steamcommunity.com/app/730/discussions/0/3881597253353335093/">Players on Steam</a> and <a href="https://forums.unrealengine.com/t/fade-out-materials-to-reduce-overdraw/106924">an Unreal developer</a> asked about slowdowns around smoke. The diagrams use original illustrative numbers and a simplified depth rule inspired by <a href="https://developer.nvidia.com/gpugems/gpugems3/part-iv-image-effects/chapter-23-high-speed-screen-particles">NVIDIA’s off-screen particle technique</a>. Neither card pictured was benchmarked.</p>
