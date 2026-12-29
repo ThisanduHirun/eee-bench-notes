@@ -186,7 +186,7 @@ print("Allocated MiB",
 print("Reserved MiB",
       gpu.memory_reserved() / MiB)</code></pre>
 <ul class="tips">
-<li><b>Allocated stays high?</b> That’s space occupied by tensors. Check for a second model name or a list where you saved GPU outputs. Remove references you no longer need. Clearing the cache can’t evict live tensors.</li>
+<li><b>Allocated stays high?</b> That’s space occupied by tensors. Check for a second model name or <a href="./pytorch-eval-keeps-batches.html">a list where you saved GPU outputs</a>. Remove references you no longer need. Clearing the cache can’t evict live tensors.</li>
 <li><b>Allocated drops, reserved stays high?</b> Reserved counts the whole pool, including allocated space. If another batch is next, let PyTorch reuse what fits. If you’re switching apps, try <code>torch.cuda.empty_cache()</code> after cleanup and check again.</li>
 <li><b>Both low, but the card still looks busy?</b> Look at the processes in <code>nvidia-smi</code>. Other apps can use the same card. Even your own process needs some GPU space for CUDA’s working environment, called a context.</li>
 </ul>
